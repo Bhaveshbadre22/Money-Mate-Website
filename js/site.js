@@ -118,8 +118,86 @@ requestAnimationFrame(lookLoop);
 
 /* ── Opening ───────────────────────────────────────────────────────────── */
 const root = document.documentElement;
-(document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => root.classList.add('is-ready')));
-setTimeout(() => root.classList.add('is-ready'), 900);
+const loading = root.classList.contains('loading');
+if (!loading) {
+  (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => root.classList.add('is-ready')));
+  setTimeout(() => root.classList.add('is-ready'), 900);
+}
+
+/* ── Loader: once a visit. The count follows real loading (fonts, then the page), with a short floor so it can be watched. ── */
+{
+  const loader = $('.loader');
+  if (loader && loading) {
+    lenis?.stop();
+    // Until the name slides out, the mark alone sits at the centre: shift the lockup by half the name's width.
+    const lock = $('.ld-lock', loader);
+    const word = $('.ld-word', loader);
+    const centre = () => lock.style.setProperty('--shift', (word.offsetWidth + parseFloat(getComputedStyle(lock).columnGap)) / 2 + 'px');
+    centre();
+    document.fonts?.ready.then(centre);
+
+    const count = $('.ld-count span', loader);
+    const t0 = performance.now();
+    let target = 0.3;
+    let shown = 0;
+    let done = false;
+    (document.fonts?.ready ?? Promise.resolve()).then(() => (target = Math.max(target, 0.8)));
+    if (document.readyState === 'complete') target = 1;
+    else addEventListener('load', () => (target = 1));
+    setTimeout(() => (target = 1), 3200);
+
+    const reveal = (fast) => {
+      if (done) return;
+      done = true;
+      count.textContent = '100';
+      const flood = () => {
+        const dot = $('.ld-dot', loader).getBoundingClientRect();
+        const x = dot.left + dot.width / 2;
+        const y = dot.top + dot.height / 2;
+        loader.style.setProperty('--fx', x + 'px');
+        loader.style.setProperty('--fy', y + 'px');
+        loader.style.setProperty('--fs', (Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 16 + 2).toFixed(1));
+        loader.classList.add('p3');
+      };
+      const lift = () => {
+        loader.classList.add('p4');
+        root.classList.add('is-ready');
+        setTimeout(() => {
+          root.classList.remove('loading');
+          lenis?.start();
+          try {
+            sessionStorage.setItem('mm-seen', '1');
+          } catch {}
+        }, 900);
+      };
+      if (fast) {
+        loader.style.setProperty('--p', '1');
+        flood();
+        setTimeout(lift, 350);
+        return;
+      }
+      loader.style.setProperty('--p', '1');
+      loader.classList.add('p2');
+      setTimeout(flood, 1650);
+      setTimeout(lift, 2250);
+    };
+    const tick = (now) => {
+      if (done) return;
+      const floor = Math.min(1, (now - t0) / 1300);
+      const goal = Math.min(target, floor) * 100;
+      shown += (goal - shown) * 0.14;
+      if (goal >= 100 && shown > 99.4) shown = 100;
+      count.textContent = String(Math.floor(shown));
+      loader.style.setProperty('--p', (shown / 100).toFixed(4));
+      if (shown >= 100) reveal(false);
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    const skip = () => reveal(true);
+    loader.addEventListener('click', skip);
+    addEventListener('keydown', skip, { once: true });
+  }
+}
 
 const heroChip = $('#hero-chip');
 let chipTimer = null;
@@ -834,6 +912,107 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
       if (el) spy.observe(el);
     });
     addEventListener('resize', mark);
+  }
+}
+
+// Footer: the name springs up when it comes into view; the lime dot hops along the letter tops, toward the pointer or on its own.
+{
+  const foot = $('.foot');
+  const word = $('.foot-word', foot);
+  if (foot && word) {
+    const letters = $$('span', word);
+    letters.forEach((l, i) => l.style.setProperty('--i', i));
+    const dot = $('.foot-dot', word);
+    const time = $('.foot-time', foot);
+    const stamp = () => {
+      const now = new Date();
+      const clock = now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+      const day = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      time.textContent = clock + ', ' + day;
+      time.dateTime = now.toISOString();
+    };
+    stamp();
+    setInterval(stamp, 30000);
+
+    // Size the name so its letters, set tight, span the footer exactly.
+    const fit = () => {
+      word.style.setProperty('--fit', '100px');
+      const natural = letters.reduce((sum, l) => sum + l.offsetWidth, 0);
+      const room = word.parentElement.clientWidth - parseFloat(getComputedStyle(foot).paddingLeft) * 2;
+      word.style.setProperty('--fit', ((100 * room) / natural) * 0.985 + 'px');
+    };
+    fit();
+    document.fonts?.ready.then(() => {
+      fit();
+      const i = at;
+      at = -1;
+      if (i >= 0) land(i);
+    });
+
+    // How high each glyph stands above the baseline, as a share of the font size (Plus Jakarta Sans).
+    const tall = { M: 0.72, t: 0.64, y: 0.52 };
+    let at = -1;
+    let idle = 0;
+    let shown = false;
+    const land = (i) => {
+      if (i === at) return;
+      at = i;
+      const fs = parseFloat(getComputedStyle(word).fontSize);
+      const w = word.getBoundingClientRect();
+      const r = letters[i].getBoundingClientRect();
+      const base = r.top - w.top + r.height * 0.79; // the baseline sits near 79% of the line box at line-height 1
+      const top = base - (tall[letters[i].textContent] ?? 0.53) * fs;
+      word.style.setProperty('--dx', (r.left - w.left + r.width / 2 - fs * 0.065).toFixed(1) + 'px');
+      word.style.setProperty('--dy', (top - fs * 0.15).toFixed(1) + 'px');
+      if (!reduce) {
+        dot.classList.remove('hop');
+        void dot.offsetWidth;
+        dot.classList.add('hop');
+      }
+    };
+    const wander = () => {
+      clearInterval(idle);
+      if (reduce) return;
+      idle = setInterval(() => land((at + 1 + Math.floor(Math.random() * 3)) % letters.length), 1700);
+    };
+    new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return clearInterval(idle);
+        foot.classList.add('in');
+        if (!shown) {
+          shown = true;
+          setTimeout(
+            () => {
+              word.style.setProperty('--do', 1);
+              land(letters.length - 1);
+              wander();
+            },
+            reduce ? 0 : 900,
+          );
+        } else wander();
+      },
+      { threshold: 0.25 },
+    ).observe(foot);
+    word.addEventListener('pointermove', (e) => {
+      let best = 0;
+      let d = Infinity;
+      letters.forEach((l, i) => {
+        const r = l.getBoundingClientRect();
+        const k = Math.abs(e.clientX - (r.left + r.width / 2));
+        if (k < d) {
+          d = k;
+          best = i;
+        }
+      });
+      land(best);
+      wander();
+    });
+    addEventListener('resize', () => {
+      fit();
+      const i = at;
+      at = -1;
+      if (i >= 0) land(i);
+    });
   }
 }
 

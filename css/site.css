@@ -1253,13 +1253,86 @@ tr:nth-child(3) [data-route=stay] .run { animation-delay: -3.4s; animation-durat
 .get-note { font-size: .9rem; color: var(--muted); max-width: 46ch; }
 .get-note:empty { display: none; }
 
-.foot { padding: 2.25rem var(--gutter) 2.5rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr auto; gap: .75rem 2rem; align-items: center; }
-.foot p { margin: 0; line-height: 1.3; }
-.foot-brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; }
-.foot-brand img { width: 1.75rem; height: 1.75rem; }
-.foot-brand + p { padding-left: 2rem; border-left: 1px solid var(--line); font-size: 1rem; color: var(--ink-2); }
-.foot-brand + p strong { color: var(--ink); }
-.foot .fine { justify-self: end; text-align: right; font-size: .9rem; }
+/* ── Footer: the diary's closing page. The name springs up letter by letter and the lime dot hops along it. ── */
+.foot {
+  --fd: #9AA3BC;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 7vh, 4.5rem);
+  padding: clamp(3rem, 8vh, 5.5rem) var(--gutter) 0;
+  border-radius: clamp(1.5rem, 3vw, 2.75rem) clamp(1.5rem, 3vw, 2.75rem) 0 0;
+  background: radial-gradient(60% 50% at 85% 0%, rgb(47 107 255 / .22), transparent 70%), #0B0F1A;
+  color: #F4F6FB;
+  overflow: hidden;
+}
+.foot p { margin: 0; }
+.foot-top { display: flex; justify-content: space-between; align-items: start; gap: 2rem; flex-wrap: wrap; }
+.foot-nav { display: flex; flex-wrap: wrap; gap: .2rem clamp(1.25rem, 3vw, 2.75rem); }
+.foot-nav a { position: relative; color: inherit; text-decoration: none; font-weight: 700; letter-spacing: -.035em; font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); line-height: 1.2; }
+.foot-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: .08em; border-radius: 99px; background: var(--lime); transform: scaleX(0); transform-origin: 100% 50%; transition: transform .45s var(--ease); }
+.foot-nav a:hover::after, .foot-nav a:focus-visible::after { transform: scaleX(1); transform-origin: 0 50%; }
+.foot-up { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.9rem; padding: 0 1.25rem; border-radius: 99px; color: inherit; text-decoration: none; font-weight: 700; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); transition: background-color .3s, color .3s; }
+.foot-up span { display: inline-block; transition: transform .45s var(--spring); }
+.foot-up:hover { background: var(--lime); color: #0B0F1A; }
+.foot-up:hover span { transform: translateY(-.25em); }
+.foot-mid { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .75rem 2rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / .1); color: var(--fd); font-size: .95rem; }
+.foot-mid strong { color: #F4F6FB; }
+.foot-time { color: var(--lime); font-weight: 700; font-variant-numeric: tabular-nums; }
+.foot .fine { color: var(--fd); font-size: .95rem; }
+.foot-word {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -.02em -.2em;
+  font-weight: 800;
+  font-size: var(--fit, 16vw);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -.06em;
+  user-select: none;
+}
+.foot-word span { display: inline-block; background: linear-gradient(180deg, #F4F6FB 30%, rgb(244 246 251 / .35)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.js .foot-word span { transform: translateY(105%) rotate(6deg); transition: transform 1s var(--spring); transition-delay: calc(var(--i, 0) * 55ms); }
+.js .foot.in .foot-word span { transform: none; }
+.foot-dot { position: absolute; left: 0; top: 0; width: .13em; height: .13em; translate: var(--dx, -1em) var(--dy, 0); transition: translate .5s cubic-bezier(.4, 0, .3, 1), opacity .4s; opacity: var(--do, 0); pointer-events: none; }
+.foot-dot::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--lime); box-shadow: 0 0 .1em rgb(200 245 47 / .8); }
+.foot-dot.hop::before { animation: foot-hop .5s cubic-bezier(.3, 0, .3, 1); }
+@keyframes foot-hop { 0% { transform: none; } 45% { transform: translateY(-.32em) scale(.9, 1.1); } 85% { transform: translateY(0) scale(1.25, .75); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .js .foot-word span { transform: none; transition: none; } .foot-dot { transition: none; } }
+
+/* ── Loader: bank texts fall through a lime line and come out as entries, the count reaches 100, the mark writes itself, the dot floods the screen lime and lifts away. ── */
+.loader { display: none; }
+.loading body { overflow: hidden; }
+.loading .loader { display: block; position: fixed; inset: 0; z-index: 300; background: #0B0F1A; color: #F4F6FB; overflow: hidden; cursor: pointer; }
+.loader.p4 { transform: translateY(-100%); transition: transform .85s cubic-bezier(.7, 0, .2, 1); }
+.ld-say { position: absolute; left: var(--gutter); top: clamp(1.25rem, 4vh, 2.5rem); font-weight: 700; font-size: .95rem; display: flex; align-items: center; gap: .55rem; transition: opacity .4s; }
+.ld-say::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--lime); box-shadow: 0 0 .6rem var(--lime); animation: ld-blink 1s ease-in-out infinite; }
+@keyframes ld-blink { 50% { opacity: .25; } }
+.ld-count { position: absolute; left: var(--gutter); bottom: clamp(1rem, 3.4vh, 2.1rem); font-weight: 700; font-size: clamp(1.6rem, 2.4vw, 2.25rem); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: rgb(244 246 251 / .78); transition: transform .6s cubic-bezier(.7, 0, .2, 1), opacity .4s; }
+.ld-count::after { content: "%"; font-size: .5em; color: var(--lime); vertical-align: .55em; margin-left: .12em; }
+.ld-skip { position: absolute; right: var(--gutter); bottom: clamp(1.25rem, 4vh, 2.5rem); color: #9AA3BC; font-size: .85rem; font-weight: 600; transition: opacity .3s; }
+
+/* The mark writes its own M as the page loads, then the name slides out beside it. */
+.ld-lock { --m: clamp(4.25rem, 7vw, 6rem); position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: calc(var(--m) * .28); translate: calc(-50% + var(--shift, 0px)) -50%; transition: translate .8s cubic-bezier(.7, 0, .2, 1); }
+.ld-mark { width: var(--m); height: var(--m); flex: none; overflow: visible; }
+.ld-tile { transform-box: fill-box; transform-origin: 50% 50%; animation: ld-in .7s var(--ease) both; }
+@keyframes ld-in { from { opacity: 0; transform: scale(.85); } }
+.ld-ghost, .ld-m { fill: none; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.ld-ghost { stroke: rgb(255 255 255 / .16); }
+.ld-m { stroke: #fff; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p, 0)); }
+.ld-dot { fill: var(--lime); transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+.ld-word { font-weight: 800; letter-spacing: -.035em; font-size: calc(var(--m) * .56); line-height: 1; white-space: nowrap; clip-path: inset(-.2em 100% -.3em 0); translate: -.4em 0; transition: clip-path .8s cubic-bezier(.7, 0, .2, 1), translate .8s cubic-bezier(.7, 0, .2, 1); }
+.ld-bar { position: absolute; left: 50%; top: calc(50% + clamp(4.25rem, 7vw, 6rem) / 2 + 1.6rem); width: clamp(8rem, 14vw, 12rem); height: 2px; translate: -50% 0; border-radius: 2px; background: rgb(255 255 255 / .12); overflow: hidden; transition: opacity .4s; }
+.ld-bar b { position: absolute; inset: 0; background: var(--lime); box-shadow: 0 0 .6rem var(--lime); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.ld-flood { position: absolute; left: var(--fx, 50%); top: var(--fy, 50%); width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; border-radius: 50%; background: var(--lime); transform: scale(0); }
+.loader.p2 .ld-say, .loader.p2 .ld-skip, .loader.p2 .ld-bar { opacity: 0; }
+.loader.p2 .ld-count { opacity: 0; transform: translateY(.4em); }
+.loader.p2 .ld-dot { animation: mk-drop .6s cubic-bezier(.3, 0, .3, 1) both; }
+.loader.p2 .ld-lock { --shift: 0px !important; transition-delay: .45s; }
+.loader.p2 .ld-word { clip-path: inset(-.2em -.1em -.3em 0); translate: 0 0; transition-delay: .45s; }
+.loader.p3 .ld-flood { transform: scale(var(--fs, 120)); transition: transform .7s cubic-bezier(.7, 0, .3, 1); }
+.loader.p3 .ld-lock { transition: opacity .2s .25s; opacity: 0; }
 
 
 /* ── The ₹ note: MoneyMate's little mascot ── */
@@ -1467,9 +1540,7 @@ html[data-tone="night"] .grain { opacity: .075; }
   .privacy tbody .route::after { top: -.3rem; bottom: -.3rem; }
   .privacy tbody td:last-child { margin-top: .3rem; }
   .privacy-facts { grid-template-columns: 1fr; }
-  .foot { grid-template-columns: 1fr; gap: .6rem; }
-  .foot-brand + p { padding-left: 0; border-left: 0; }
-  .foot .fine { justify-self: start; text-align: left; }
+  .foot-mid { grid-template-columns: 1fr; }
 }
 
 /* ── Reduced motion: every scene shows its result, nothing is pinned ── */
