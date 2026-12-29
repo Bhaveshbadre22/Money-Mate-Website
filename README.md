@@ -43,7 +43,7 @@ While a link is empty, its button reads "soon" and does nothing.
 
 Import this repo in Vercel with the **Other** framework preset and no build command. The output directory is the repo root. `vercel.json` sets cache headers for fonts, images, CSS and JS.
 
-After the first deploy, change `og:image` in `index.html` to the full URL, for example `https://your-domain/img/og.jpg`, so link previews show the image.
+Live at https://money-mate-website.vercel.app. Every push to `main` deploys again. If you add a custom domain, update the `canonical`, `og:url` and `og:image` addresses in `index.html` to match.
 
 ## Credits
 
