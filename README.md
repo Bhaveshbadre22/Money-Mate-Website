@@ -41,7 +41,7 @@ While a link is empty, its button reads "soon" and does nothing.
 
 ## Deploy on Vercel
 
-Import this repo in Vercel with the **Other** framework preset and no build command. The output directory is the repo root. `vercel.json` sets cache headers for fonts, images, CSS and JS.
+Import this repo in Vercel with the **Other** framework preset and no build command. The output directory is the repo root. `vercel.json` sets cache headers: fonts for a year, images for a day, and CSS and JS checked on every visit. When you change CSS or JS, also bump the `?v=` number on their links in `index.html`.
 
 Live at https://money-mate-website.vercel.app. Every push to `main` deploys again. If you add a custom domain, update the `canonical`, `og:url` and `og:image` addresses in `index.html` to match.
 
