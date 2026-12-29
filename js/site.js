@@ -1,0 +1,539 @@
+// MoneyMate landing page. Native scroll drives everything: each pinned scene gets its progress (0 → 1) as --p,
+// and a small handler turns that progress into the scene's state. Reduced motion shows every result at once.
+
+/* Download links: fill these in when the builds are public, and the buttons switch on by themselves. */
+const DOWNLOADS = {
+  android: '', // e.g. an APK or Play Store link
+  ios: '', // e.g. an App Store or TestFlight link
+};
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+const range = (p, a, b) => clamp((p - a) / (b - a));
+const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+/* ── Opening ───────────────────────────────────────────────────────────── */
+const root = document.documentElement;
+(document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => root.classList.add('is-ready')));
+setTimeout(() => root.classList.add('is-ready'), 900);
+
+const heroChip = $('#hero-chip');
+let chipTimer = null;
+let scrolledAway = false;
+function chipLoop() {
+  if (!heroChip || reduce) {
+    heroChip?.setAttribute('data-state', 'entry');
+    return;
+  }
+  const next = heroChip.dataset.state === 'entry' ? 'sms' : 'entry';
+  if (!scrolledAway) heroChip.dataset.state = next;
+  chipTimer = setTimeout(chipLoop, next === 'entry' ? 3200 : 2300);
+}
+heroChip && (heroChip.dataset.state = 'sms');
+setTimeout(chipLoop, 1500);
+
+/* The message is carried from the sentence into the next scene, where it gets read. */
+const smsScene = $('.sms');
+const smsCard = $('.sms-card');
+let ghost = null;
+if (heroChip && smsCard && !reduce) {
+  ghost = heroChip.cloneNode(true);
+  ghost.removeAttribute('id');
+  ghost.className = 'chip ghost-chip';
+  ghost.dataset.state = 'sms';
+  ghost.style.fontSize = getComputedStyle(heroChip).fontSize;
+  ghost.style.visibility = 'hidden';
+  document.body.append(ghost);
+}
+function carry() {
+  if (!ghost) return;
+  const end = smsScene.offsetTop;
+  const t = clamp(scrollY / Math.max(1, end));
+  scrolledAway = scrollY > 8;
+  if (scrolledAway && heroChip.dataset.state !== 'sms') heroChip.dataset.state = 'sms';
+  const a = heroChip.getBoundingClientRect();
+  const b = smsCard.getBoundingClientRect();
+  if (t <= 0.001 || t >= 0.999) {
+    ghost.style.visibility = 'hidden';
+    heroChip.style.visibility = '';
+    smsCard.style.opacity = t >= 0.999 ? '' : '0';
+    if (t <= 0.001) smsCard.style.opacity = '';
+    return;
+  }
+  const e = ease(t);
+  const scale = (a.width + (b.width - a.width) * e) / a.width;
+  const x = a.left + (b.left - a.left) * e;
+  const y = a.top + (b.top - a.top) * e;
+  ghost.style.width = a.width + 'px';
+  ghost.style.height = a.height + 'px';
+  ghost.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  ghost.style.opacity = String(1 - range(t, 0.75, 1));
+  ghost.style.visibility = 'visible';
+  heroChip.style.visibility = 'hidden';
+  smsCard.style.opacity = String(range(t, 0.72, 1));
+}
+
+/* ── Scenes ────────────────────────────────────────────────────────────── */
+const scenes = $$('[data-scene]');
+const handlers = {};
+
+function progressOf(el) {
+  const r = el.getBoundingClientRect();
+  const total = r.height - innerHeight;
+  if (total <= 0) return r.top <= 0 ? 1 : 0;
+  return clamp(-r.top / total);
+}
+
+/* 2 · The message is read field by field, and each field is wired to the entry. */
+{
+  const scene = $('.sms');
+  const svg = $('.wires', scene);
+  const stage = $('.stage', scene);
+  const marks = $$('mark', scene);
+  const targets = { 0: $('.entry-amount', scene), 1: $('.entry dl [data-f="1"]', scene), 2: $('.entry-name', scene), 3: $('.entry dl [data-f="3"]', scene) };
+  const paths = $$('path', svg);
+  const at = { 0: 0.1, 1: 0.24, 3: 0.38, 2: 0.52, 4: 0.66 };
+  const smsCardBox = () => $('.sms-card', scene).getBoundingClientRect();
+  handlers.sms = (p) => {
+    const box = stage.getBoundingClientRect();
+    for (const mark of marks) mark.classList.toggle('on', p >= at[mark.dataset.f]);
+    for (const el of $$('.entry [data-f]', scene)) el.classList.toggle('on', p >= at[el.dataset.f] + 0.06);
+    scene.classList.toggle('done', p >= 0.8);
+    for (const path of paths) {
+      const f = path.dataset.f;
+      const mark = marks.find((m) => m.dataset.f === f);
+      const target = targets[f];
+      if (!mark || !target) continue;
+      const m = mark.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      const card = smsCardBox();
+      const side = t.left > card.right;
+      let d;
+      if (side) {
+        // Leave from the card's edge, level with the highlight, so no line crosses the message.
+        const x1 = card.right - box.left, y1 = m.top + m.height / 2 - box.top;
+        const x2 = $('.entry', scene).getBoundingClientRect().left - box.left - 2, y2 = t.top + t.height / 2 - box.top;
+        const c = (x2 - x1) * 0.5;
+        d = `M${x1} ${y1} C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
+      } else {
+        const x1 = m.left + m.width / 2 - box.left, y1 = card.bottom - box.top;
+        const x2 = t.left + 18 - box.left, y2 = t.top - box.top + t.height / 2;
+        const c = Math.max(30, (y2 - y1) * 0.5);
+        d = `M${x1} ${y1} C${x1} ${y1 + c} ${x2 - 30} ${y2} ${x2} ${y2}`;
+      }
+      path.setAttribute('d', d);
+      const len = path.getTotalLength();
+      const lp = range(p, at[f], at[f] + 0.1);
+      path.style.setProperty('--len', len);
+      path.style.setProperty('--off', len * (1 - lp));
+      path.style.opacity = p >= 0.86 ? String(1 - range(p, 0.86, 0.95)) : '1';
+    }
+  };
+}
+
+/* 3 · The island: the ₹ note wakes, notes fly, the eyes follow them, look at you, blink and settle.
+   The same choreography as the app's Live Activity, stepped by scroll instead of by the app. */
+{
+  const scene = $('.island');
+  const di = $('.di', scene);
+  const creature = $('.creature', scene);
+  const note = $('.bill', scene);
+  const eyes = $$('.eye', scene);
+  const pupils = $$('.pupil', scene);
+  const flies = $$('.fly', scene);
+  const lead = $('.di-lead', scene);
+  const amountEl = $('.di-amount', scene);
+  const compactAmount = $('.di-compact-amount', scene);
+  const detail = $('.di-detail', scene);
+  const mini = $('.mini-note', scene);
+  const ringLeft = $('.ring-left', scene);
+  const ringTime = $('.ring-time', scene);
+  const flows = {
+    out: { amount: 450, lead: 'Psst… money went out!', settled: 'Spent at Swiggy', detail: 'HDFC Bank · ••4821' },
+    in: { amount: 1200, lead: 'Ooh… money came in!', settled: 'Received from Rohan', detail: 'HDFC Bank · ••4821' },
+  };
+  let flow = 'out';
+  let added = false;
+  let scrollScene = 0;
+  let forced = null; // a replay runs on its own clock until it ends or the reader scrolls on
+  let shownScene = -1;
+  let shownAmount = 0;
+  let countdownStart = 0;
+
+  const PATHS = [[1.0, -0.5, 28], [1.35, 0.12, -22], [0.85, 0.6, 36], [0.55, -0.85, -30]];
+  const OUT_T = [0, 0.15, 0.65, 1.15], IN_T = [1.15, 1, 0.4, 0];
+  const OUT_S = [0.3, 0.75, 1, 0.8], IN_S = [0.8, 1, 0.85, 0.3];
+
+  function pose(s) {
+    const income = flow === 'in';
+    const base = { open: 1, lx: 0, ly: 0, pupil: 1, tilt: 0, hop: 0, scale: 1, flight: 0, happy: false };
+    if (added) return { ...base, happy: true, hop: -0.1, scale: 1.06, flight: 3 };
+    switch (s) {
+      case 0: return { ...base, open: 0.08, scale: 0.94 };
+      case 1: return { ...base, lx: 0.2, ly: -0.06, pupil: 1.2, tilt: -5, hop: -0.08, flight: 1 };
+      case 2: return { ...base, lx: 0.22, ly: 0.08, pupil: 1.3, tilt: 8, hop: -0.18, scale: 1.1, flight: 2 };
+      case 3: return { ...base, lx: -0.2, ly: -0.08, tilt: -6, flight: 3 };
+      case 4: return { ...base, ly: 0.12, pupil: 1.1, tilt: 3, flight: 3 };
+      case 5: return { ...base, open: 0.08, ly: 0.12, flight: 3 };
+      default: return income ? { ...base, happy: true, tilt: -4, flight: 3 } : { ...base, open: 0.72, lx: -0.06, ly: 0.16, tilt: -3, flight: 3 };
+    }
+  }
+
+  function rollAmount(to) {
+    const from = shownAmount;
+    const start = performance.now();
+    const step = (now) => {
+      const t = reduce ? 1 : clamp((now - start) / 700);
+      const v = from + (to - from) * ease(t);
+      amountEl.textContent = rupees(v);
+      compactAmount.textContent = rupees(v);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    shownAmount = to;
+    requestAnimationFrame(step);
+  }
+
+  function render(s, force = false) {
+    if (s === shownScene && !force) return;
+    shownScene = s;
+    const f = flows[flow];
+    const pz = pose(s);
+    di.dataset.state = s === 0 ? 'compact' : 'expanded';
+    creature.toggleAttribute('data-happy', pz.happy);
+    note.style.setProperty('--tilt', pz.tilt + 'deg');
+    note.style.setProperty('--hop', pz.hop * 45 + 'px');
+    note.style.setProperty('--scale', pz.scale);
+    for (const eye of eyes) eye.style.setProperty('--open', pz.open);
+    mini.style.setProperty('--open', pz.open);
+    for (const pupil of pupils) {
+      pupil.style.setProperty('--lx', pz.lx * 18 + 'px');
+      pupil.style.setProperty('--ly', pz.ly * 18 + 'px');
+      pupil.style.setProperty('--pupil', pz.pupil);
+    }
+    const income = flow === 'in';
+    const phase = clamp(pz.flight, 0, 3);
+    flies.forEach((fly, i) => {
+      const [x, y, spin] = PATHS[i];
+      const travel = (income ? IN_T : OUT_T)[phase];
+      const size = (income ? IN_S : OUT_S)[phase];
+      fly.style.setProperty('--fx', x * 110 * travel + 'px');
+      fly.style.setProperty('--fy', y * 50 * travel + 'px');
+      fly.style.setProperty('--fr', spin * travel + 'deg');
+      fly.style.setProperty('--fs', size);
+      fly.style.setProperty('--fo', phase === 1 || phase === 2 ? 1 : 0);
+    });
+    lead.textContent = added ? 'Added to MoneyMate!' : s <= 2 ? f.lead : f.settled;
+    lead.classList.toggle('calm', s > 2 && !added);
+    detail.textContent = f.detail;
+    const target = s === 0 ? 0 : f.amount;
+    if (target !== shownAmount) rollAmount(target);
+    di.classList.toggle('added', added);
+    if (s > 0 && !countdownStart) countdownStart = Date.now();
+  }
+
+  setInterval(() => {
+    if (!countdownStart) return;
+    const left = Math.max(0, 120 - (Date.now() - countdownStart) / 1000);
+    ringLeft.style.setProperty('--ring', 119.4 * (1 - left / 120));
+    ringTime.textContent = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+  }, 1000);
+
+  handlers.island = (p) => {
+    const next = p < 0.1 ? 0 : Math.min(6, 1 + Math.floor((p - 0.1) / 0.11));
+    if (forced !== null && next !== scrollScene) forced = null;
+    scrollScene = next;
+    if (forced === null) render(reduce ? 6 : next);
+  };
+
+  function setFlow(next) {
+    flow = next;
+    added = false;
+    scene.classList.toggle('in-flow', next === 'in');
+    for (const b of $$('[data-flow]', scene)) b.setAttribute('aria-pressed', String(b.dataset.flow === next));
+    render(forced ?? scrollScene, true);
+  }
+  $$('[data-flow]', scene).forEach((b) => b.addEventListener('click', () => setFlow(b.dataset.flow)));
+  $('[data-island-add]', scene).addEventListener('click', () => {
+    added = true;
+    if (shownScene === 0) forced = 6;
+    render(forced ?? Math.max(1, scrollScene), true);
+  });
+  $('[data-island-replay]', scene).addEventListener('click', () => {
+    added = false;
+    countdownStart = 0;
+    shownAmount = 0;
+    const steps = [[0, 0], [1, 500], [2, 750], [3, 800], [4, 850], [5, 800], [6, 220]];
+    let i = 0;
+    const tick = () => {
+      if (i >= steps.length) return;
+      const [s, wait] = steps[i++];
+      setTimeout(() => {
+        forced = s;
+        render(s, true);
+        tick();
+      }, wait);
+    };
+    forced = 0;
+    tick();
+  });
+}
+
+/* 5 · Cards: the stack opens out, the front card turns over, then back. */
+{
+  const scene = $('.cards');
+  const [c1, c2, c3] = $$('.card', scene);
+  c1.style.zIndex = 3;
+  c2.style.zIndex = 2;
+  c3.style.zIndex = 1;
+  handlers.cards = (p) => {
+    const fan = ease(range(p, 0.04, 0.38));
+    const flip = ease(range(p, 0.45, 0.62)) - ease(range(p, 0.78, 0.92));
+    const w = c1.offsetWidth;
+    c3.style.transform = `translate3d(${-0.36 * w * fan}px, ${(28 - 70 * fan) * 1}px, ${-60 + 20 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${-11 * fan}deg)`;
+    c2.style.transform = `translate3d(${0.34 * w * fan}px, ${(14 + 10 * fan) * 1}px, ${-30 + 10 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${8 * fan}deg)`;
+    c1.style.transform = `translate3d(0, ${40 * fan - 6}px, ${30 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${-2 * fan}deg) rotateY(${180 * flip}deg) scale(${1 + 0.05 * fan})`;
+  };
+
+  const NAMES = { visa: 'VISA', mastercard: 'Mastercard', rupay: 'RuPay', amex: 'American Express', diners: 'Diners Club' };
+  // The app's own rules (src/domain/cardNumber.ts).
+  function detectNetwork(d) {
+    if (/^3[47]/.test(d)) return 'amex';
+    if (/^(?:30[0-5]|3095|36|3[89])/.test(d)) return 'diners';
+    if (/^4/.test(d)) return 'visa';
+    const two = Number(d.slice(0, 2));
+    const four = Number(d.slice(0, 4));
+    if ((two >= 51 && two <= 55) || (d.length >= 4 && four >= 2221 && four <= 2720)) return 'mastercard';
+    if (/^(?:60|65|81|82|508|353|356)/.test(d)) return 'rupay';
+    return null;
+  }
+  const input = $('#digits');
+  const out = $('.net-out');
+  const net = $('.card-net', c1);
+  input.addEventListener('input', () => {
+    const d = input.value.replace(/\D/g, '').slice(0, 6);
+    if (d !== input.value) input.value = d;
+    const n = d ? detectNetwork(d) : null;
+    out.textContent = !d ? 'Waiting for digits' : n ? NAMES[n] : d.length < 4 ? 'Keep typing…' : 'Not one we know';
+    out.classList.toggle('hit', !!n);
+    c1.dataset.net = n || 'rupay';
+    net.textContent = NAMES[n || 'rupay'];
+  });
+}
+
+/* 6 · The rail slides sideways; each panel plays as it reaches the middle. */
+{
+  const scene = $('.track');
+  const rail = $('.track-rail', scene);
+  const budget = $('.budget', scene);
+  const fill = $('.budget-bar i', scene);
+  const spent = $('.budget-spent', scene);
+  const ticks = $$('.budget-bar span', scene);
+  const dots = $$('.emi-dots li', scene);
+  const spark = $('.spark', scene);
+  const local = (el) => {
+    const r = el.getBoundingClientRect();
+    return clamp(1 - (r.left + r.width * 0.3 - innerWidth * 0.15) / (innerWidth * 0.6));
+  };
+  handlers.track = (p) => {
+    const max = Math.max(0, rail.scrollWidth - innerWidth);
+    rail.style.setProperty('--x', -max * ease(range(p, 0.05, 0.95)) * (reduce ? 0 : 1) + 'px');
+    const b = reduce ? 1 : local(budget.closest('.panel'));
+    const f = 0.22 + 0.7 * b;
+    budget.style.setProperty('--fill', f);
+    fill.style.setProperty('--fill', f);
+    spent.textContent = rupees(6000 * f);
+    ticks.forEach((t) => t.classList.toggle('hit', f >= Number(t.style.getPropertyValue('--at'))));
+    budget.classList.toggle('warn', f >= 0.8);
+    const e = reduce ? 1 : local(dots[0].closest('.panel'));
+    dots.forEach((d, i) => d.classList.toggle('paid', i < Math.round(2 + e * 5)));
+    spark.style.setProperty('--draw', reduce ? 1 : local(spark.closest('.panel')));
+  };
+}
+
+/* 7 · The weekly story, scrubbed by scroll. */
+{
+  const scene = $('.recap');
+  const frames = $$('.frame', scene);
+  const bars = $$('.story-bars i', scene);
+  handlers.recap = (p) => {
+    const at = reduce ? 0 : Math.min(frames.length - 1e-6, p * frames.length * 1.08);
+    const i = Math.floor(at);
+    frames.forEach((f, n) => f.classList.toggle('on', n === i));
+    bars.forEach((b, n) => b.style.setProperty('--b', n < i ? 1 : n === i ? at - i : 0));
+  };
+}
+
+/* 8 · Widgets drop onto the home screen one by one. */
+{
+  const scene = $('.widgets');
+  const items = $$('.w, .app', scene);
+  const cal = $('.w-cal', scene);
+  for (let i = 0; i < 35; i++) {
+    const cell = document.createElement('i');
+    const v = i > 28 ? 0 : ((i * 37) % 11) / 10;
+    cell.style.setProperty('--v', i % 7 === 3 ? 0 : v);
+    cal.append(cell);
+  }
+  handlers.widgets = (p) => {
+    items.forEach((el, i) => {
+      const k = reduce ? 1 : ease(range(p * 1.5 - i * 0.1, 0, 0.35));
+      el.style.setProperty('--k', k);
+      el.style.setProperty('--o', Math.min(1, k * 1.4));
+    });
+  };
+}
+
+/* ── The loop: one read per frame, only for scenes near the screen ─────── */
+const nights = $$('[data-tone="night"]');
+const themeMeta = $('meta[name="theme-color"]');
+let queued = false;
+function frame() {
+  queued = false;
+  carry();
+  for (const el of scenes) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -innerHeight * 0.5 || r.top > innerHeight * 1.5) continue;
+    const p = reduce ? 1 : progressOf(el);
+    el.style.setProperty('--p', p.toFixed(4));
+    handlers[el.dataset.scene]?.(p);
+  }
+  const mid = innerHeight * 0.5;
+  const night = nights.some((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top < mid && r.bottom > mid;
+  });
+  if ((root.dataset.tone === 'night') !== night) {
+    if (night) root.dataset.tone = 'night';
+    else delete root.dataset.tone;
+    themeMeta?.setAttribute('content', night ? '#05070E' : '#F3F1EA');
+  }
+}
+const request = () => {
+  if (!queued) {
+    queued = true;
+    requestAnimationFrame(frame);
+  }
+};
+addEventListener('scroll', request, { passive: true });
+addEventListener('resize', request);
+request();
+if (reduce) for (const el of scenes) handlers[el.dataset.scene]?.(1);
+
+/* ── Reveal plain sections as they arrive ──────────────────────────────── */
+const reveal = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('is-in');
+      reveal.unobserve(e.target);
+    }
+  },
+  { threshold: 0.18 },
+);
+$$('[data-reveal]').forEach((el) => reveal.observe(el));
+
+/* ── 4 · Assistant: scripted sample replies ────────────────────────────── */
+{
+  const log = $('.chat-log');
+  const buttons = $$('[data-say]');
+  const entryCard = (amount, when) => `
+    <div class="reply-card">
+      <div class="reply-row"><img src="img/emoji/pizza.webp" alt="" width="36" height="36"><span>Swiggy<small>Food · HDFC ••4821 · ${when}</small></span><b>−₹${amount}</b></div>
+      <div class="reply-btns"><span>Save</span><span>Edit</span></div>
+    </div>`;
+  const SLICES = [
+    ['Food', 0.34, '#FF8A4C'],
+    ['Shopping', 0.22, '#FF5FA2'],
+    ['Bills', 0.18, '#5B8DFF'],
+    ['Travel', 0.14, '#C8F52F'],
+    ['Other', 0.12, '#9AA3BC'],
+  ];
+  const donut = () => {
+    let offset = 0;
+    const c = 2 * Math.PI * 15.9;
+    const rings = SLICES.map(([, share, color]) => {
+      const seg = `<circle r="15.9" cx="21" cy="21" stroke="${color}" stroke-dasharray="${share * c - 1} ${c}" stroke-dashoffset="${-offset * c}"/>`;
+      offset += share;
+      return seg;
+    }).join('');
+    const rows = SLICES.map(([name, share, color]) => `<li style="--c:${color}"><i></i>${name}<b>${rupees(18420 * share)}</b></li>`).join('');
+    return `<div class="reply-card donut"><svg viewBox="0 0 42 42" aria-hidden="true">${rings}</svg><ul>${rows}</ul></div>`;
+  };
+  const SCRIPTS = {
+    add: { say: 'spent 450 on swiggy yesterday', reply: `Got it. Save this?${entryCard(450, 'Yesterday')}` },
+    fix: { say: 'make it 300', reply: `Changed to ₹300. Save now?${entryCard(300, 'Yesterday')}` },
+    where: { say: 'where is my money going?', reply: `This month, Food is on top.${donut()}` },
+    hinglish: { say: 'mera paisa kahan ja raha hai', reply: `Most of it went on Food this month: ${rupees(18420 * 0.34)}.${donut()}` },
+  };
+  let busy = false;
+  let pending = null;
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  function push(html, cls) {
+    const li = document.createElement('li');
+    li.className = 'msg ' + cls;
+    li.innerHTML = html;
+    log.append(li);
+    while (log.children.length > 5) log.firstElementChild.remove();
+    return li;
+  }
+  const press = (key) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.say === key)));
+  async function run(key) {
+    press(key);
+    // A tap while a reply is still playing waits its turn instead of being lost.
+    if (busy) {
+      pending = key;
+      return;
+    }
+    busy = true;
+    const { say, reply } = SCRIPTS[key];
+    const me = push('', 'me');
+    for (let i = 1; i <= say.length; i++) {
+      me.textContent = say.slice(0, i);
+      await wait(22);
+    }
+    await wait(250);
+    const typing = push('<i></i><i></i><i></i>', 'bot typing');
+    await wait(700);
+    typing.remove();
+    push(reply, 'bot');
+    busy = false;
+    if (pending) {
+      const next = pending;
+      pending = null;
+      run(next);
+    }
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => run(b.dataset.say)));
+  const first = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        first.disconnect();
+        run('add');
+      }
+    },
+    { threshold: 0.45 },
+  );
+  first.observe($('.chat'));
+}
+
+/* ── Downloads ─────────────────────────────────────────────────────────── */
+{
+  const note = $('[data-download-note]');
+  let missing = 0;
+  for (const a of $$('[data-download]')) {
+    const url = DOWNLOADS[a.dataset.download];
+    if (url) {
+      a.href = url;
+      a.rel = 'noopener';
+    } else {
+      missing++;
+      a.setAttribute('aria-disabled', 'true');
+      a.removeAttribute('href');
+      a.querySelector('span').textContent += ' · soon';
+    }
+  }
+  if (missing) note.textContent = 'Download links are on their way.';
+}
