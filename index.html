@@ -21,23 +21,41 @@
   <link rel="preload" href="fonts/PlusJakartaSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/PlusJakartaSans_500Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/menu.css?v=3">
-  <link rel="stylesheet" href="css/site.css?v=12">
+  <link rel="stylesheet" href="css/site.css?v=29">
   <script>document.documentElement.classList.add('js')</script>
   <script src="js/menu.js?v=3" defer></script>
   <script src="js/vendor/lenis.min.js?v=1.3.32" defer></script>
-  <script src="js/site.js?v=9" defer></script>
+  <script src="js/site.js?v=17" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="progress" aria-hidden="true"><i></i></div>
   <div class="grain" aria-hidden="true"></div>
+  <header class="site-head" inert>
+    <a href="#top" class="brand" aria-label="MoneyMate, back to top"><svg class="mark" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true">
+          <defs><linearGradient id="mk-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D6BFF"/><stop offset="1" stop-color="#6C4DFF"/></linearGradient><linearGradient id="mk-b-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+          <g class="mk-tile"><rect width="120" height="120" rx="34" fill="url(#mk-b)"/><rect width="120" height="120" rx="34" fill="url(#mk-b-g)"/></g>
+          <path class="mk-m" pathLength="1" d="M30 92 V52 L56 76 L88 44 V92"/>
+          <path class="mk-read" pathLength="1" d="M30 92 V52 L56 76 L88 44 V92"/>
+          <circle class="mk-halo" cx="88" cy="27" r="8.5"/>
+          <circle class="mk-dot" cx="88" cy="27" r="8.5"/>
+        </svg><span class="wm">MoneyMate</span></a>
+    <nav class="sh-nav" aria-label="Sections"><i class="sh-pill" aria-hidden="true"></i><a href="#how">How it works</a><a href="#assistant">Assistant</a><a href="#privacy">Privacy</a></nav>
+    <a href="#get" class="sh-get">Get the app</a>
+  </header>
 
   <main id="main">
 
     <!-- 1 · Opening: the offer in one sentence, the example where a speaker would pause -->
-    <section class="ts-sentence opening" aria-labelledby="title">
+    <section class="ts-sentence opening" id="top" aria-labelledby="title">
       <nav class="menu" data-ts-menu aria-label="Main">
-        <a href="./" rel="home" class="brand"><img src="img/logo.svg" alt="" width="34" height="34">MoneyMate</a>
+        <a href="./" rel="home" class="brand"><svg class="mark" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true">
+          <defs><linearGradient id="mk-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D6BFF"/><stop offset="1" stop-color="#6C4DFF"/></linearGradient><linearGradient id="mk-a-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+          <g class="mk-tile"><rect width="120" height="120" rx="34" fill="url(#mk-a)"/><rect width="120" height="120" rx="34" fill="url(#mk-a-g)"/></g>
+          <path class="mk-m" pathLength="1" d="M30 92 V52 L56 76 L88 44 V92"/>
+          <circle class="mk-halo" cx="88" cy="27" r="8.5"/>
+          <circle class="mk-dot" cx="88" cy="27" r="8.5"/>
+        </svg><span class="wm">MoneyMate</span></a>
         <a href="#how">How it works</a>
         <a href="#assistant">Assistant</a>
         <a href="#privacy">Privacy</a>
@@ -46,29 +64,35 @@
       <a href="#get" class="m-cta">Get the app</a>
 
       <h1 class="title" id="title">
-        <span class="line"><span>Your bank texts you</span></span>
-        <span class="line"><span>every payment. <span class="chip-slot"><span class="chip" id="hero-chip" aria-hidden="true">
-          <span class="chip-sms">Rs.450.00 debited from a/c **4821 to SWIGGY</span>
-          <span class="chip-entry"><img src="img/emoji/pizza.webp" alt="" width="40" height="40"><span class="chip-name">Swiggy<small>Food · HDFC ••4821</small></span><span class="chip-amount">−₹450</span></span>
-        </span></span></span></span>
-        <span class="line"><span>MoneyMate writes it down.</span></span>
+        <span class="line"><span>Every bank text,</span></span>
+        <span class="line"><span>written down.</span></span>
       </h1>
 
-      <button type="button" class="mate mate-hero" data-mate data-mood="out" aria-label="The MoneyMate note. Tap it for a cash burst.">
-        <span class="mate-shadow"></span>
-        <span class="mate-body">
-          <span class="mate-rs mate-rs-a">₹</span><span class="mate-rs mate-rs-b">₹</span>
-          <span class="mate-eye"><span class="mate-pupil"></span></span><span class="mate-eye"><span class="mate-pupil"></span></span>
-        </span>
-      </button>
-
-      <p class="context">A personal finance app for India. Your records stay on your phone, and it never asks for your bank login.</p>
+      <p class="context">MoneyMate reads your bank's payment texts and keeps a money diary for you. It stays on your phone and never asks for your bank login.</p>
 
       <div class="action">
         <a class="ts-button" href="#get"><span>Get the app</span></a>
+        <a class="see-how" href="#how">See how it works</a>
       </div>
 
-      <p class="scroll-cue" aria-hidden="true"><span></span>Scroll to see a message become an entry</p>
+      <figure class="reader" aria-label="Sample bank texts turning into MoneyMate entries as they cross a reading line">
+        <div class="reader-stream reader-sms" aria-hidden="true"><ul><li><span>Rs.80.00 debited from a/c **4821 to UPI AUTO RIDE</span></li><li><span>INR 2,310.00 spent on card **4821 at DMART</span></li><li><span>Rs.1,200.00 credited to a/c **4821 by ROHAN K</span></li><li><span>Rs.40.00 debited from a/c **4821 to UPI TEA STALL</span></li><li><span>Rs.8,950.00 EMI debited from a/c **4821 for BIKE LOAN</span></li><li><span>Rs.5,000.00 debited for SIP NIFTY 50 INDEX FUND</span></li><li><span>Rs.99.00 debited from card **4821 to SPOTIFY</span></li><li><span>Rs.250.00 debited from a/c **4821 to UPI CANTEEN</span></li><li><span>Rs.80.00 debited from a/c **4821 to UPI AUTO RIDE</span></li><li><span>INR 2,310.00 spent on card **4821 at DMART</span></li><li><span>Rs.1,200.00 credited to a/c **4821 by ROHAN K</span></li><li><span>Rs.40.00 debited from a/c **4821 to UPI TEA STALL</span></li><li><span>Rs.8,950.00 EMI debited from a/c **4821 for BIKE LOAN</span></li><li><span>Rs.5,000.00 debited for SIP NIFTY 50 INDEX FUND</span></li><li><span>Rs.99.00 debited from card **4821 to SPOTIFY</span></li><li><span>Rs.250.00 debited from a/c **4821 to UPI CANTEEN</span></li><li><span>Rs.80.00 debited from a/c **4821 to UPI AUTO RIDE</span></li><li><span>INR 2,310.00 spent on card **4821 at DMART</span></li><li><span>Rs.1,200.00 credited to a/c **4821 by ROHAN K</span></li><li><span>Rs.40.00 debited from a/c **4821 to UPI TEA STALL</span></li><li><span>Rs.8,950.00 EMI debited from a/c **4821 for BIKE LOAN</span></li><li><span>Rs.5,000.00 debited for SIP NIFTY 50 INDEX FUND</span></li><li><span>Rs.99.00 debited from card **4821 to SPOTIFY</span></li><li><span>Rs.250.00 debited from a/c **4821 to UPI CANTEEN</span></li><li><span>Rs.80.00 debited from a/c **4821 to UPI AUTO RIDE</span></li><li><span>INR 2,310.00 spent on card **4821 at DMART</span></li><li><span>Rs.1,200.00 credited to a/c **4821 by ROHAN K</span></li><li><span>Rs.40.00 debited from a/c **4821 to UPI TEA STALL</span></li><li><span>Rs.8,950.00 EMI debited from a/c **4821 for BIKE LOAN</span></li><li><span>Rs.5,000.00 debited for SIP NIFTY 50 INDEX FUND</span></li><li><span>Rs.99.00 debited from card **4821 to SPOTIFY</span></li><li><span>Rs.250.00 debited from a/c **4821 to UPI CANTEEN</span></li></ul></div>
+        <div class="reader-stream reader-entries" aria-hidden="true"><ul><li><img src="img/emoji/rickshaw.webp" alt="" width="40" height="40"><span>Auto ride<small>Travel</small></span><b>−₹80</b></li><li><img src="img/emoji/cart.webp" alt="" width="40" height="40"><span>DMART<small>Groceries</small></span><b>−₹2,310</b></li><li><img src="img/emoji/moneybag.webp" alt="" width="40" height="40"><span>Rohan<small>Received</small></span><b class="in">+₹1,200</b></li><li><img src="img/emoji/chai.webp" alt="" width="40" height="40"><span>Tea stall<small>Food</small></span><b>−₹40</b></li><li><img src="img/emoji/receipt.webp" alt="" width="40" height="40"><span>Bike loan EMI<small>Loans</small></span><b>−₹8,950</b></li><li><img src="img/emoji/seedling.webp" alt="" width="40" height="40"><span>Nifty 50 SIP<small>Investments</small></span><b>−₹5,000</b></li><li><img src="img/emoji/drum.webp" alt="" width="40" height="40"><span>Spotify<small>Subscriptions</small></span><b>−₹99</b></li><li><img src="img/emoji/bowl.webp" alt="" width="40" height="40"><span>Canteen<small>Food</small></span><b>−₹250</b></li><li><img src="img/emoji/rickshaw.webp" alt="" width="40" height="40"><span>Auto ride<small>Travel</small></span><b>−₹80</b></li><li><img src="img/emoji/cart.webp" alt="" width="40" height="40"><span>DMART<small>Groceries</small></span><b>−₹2,310</b></li><li><img src="img/emoji/moneybag.webp" alt="" width="40" height="40"><span>Rohan<small>Received</small></span><b class="in">+₹1,200</b></li><li><img src="img/emoji/chai.webp" alt="" width="40" height="40"><span>Tea stall<small>Food</small></span><b>−₹40</b></li><li><img src="img/emoji/receipt.webp" alt="" width="40" height="40"><span>Bike loan EMI<small>Loans</small></span><b>−₹8,950</b></li><li><img src="img/emoji/seedling.webp" alt="" width="40" height="40"><span>Nifty 50 SIP<small>Investments</small></span><b>−₹5,000</b></li><li><img src="img/emoji/drum.webp" alt="" width="40" height="40"><span>Spotify<small>Subscriptions</small></span><b>−₹99</b></li><li><img src="img/emoji/bowl.webp" alt="" width="40" height="40"><span>Canteen<small>Food</small></span><b>−₹250</b></li><li><img src="img/emoji/rickshaw.webp" alt="" width="40" height="40"><span>Auto ride<small>Travel</small></span><b>−₹80</b></li><li><img src="img/emoji/cart.webp" alt="" width="40" height="40"><span>DMART<small>Groceries</small></span><b>−₹2,310</b></li><li><img src="img/emoji/moneybag.webp" alt="" width="40" height="40"><span>Rohan<small>Received</small></span><b class="in">+₹1,200</b></li><li><img src="img/emoji/chai.webp" alt="" width="40" height="40"><span>Tea stall<small>Food</small></span><b>−₹40</b></li><li><img src="img/emoji/receipt.webp" alt="" width="40" height="40"><span>Bike loan EMI<small>Loans</small></span><b>−₹8,950</b></li><li><img src="img/emoji/seedling.webp" alt="" width="40" height="40"><span>Nifty 50 SIP<small>Investments</small></span><b>−₹5,000</b></li><li><img src="img/emoji/drum.webp" alt="" width="40" height="40"><span>Spotify<small>Subscriptions</small></span><b>−₹99</b></li><li><img src="img/emoji/bowl.webp" alt="" width="40" height="40"><span>Canteen<small>Food</small></span><b>−₹250</b></li><li><img src="img/emoji/rickshaw.webp" alt="" width="40" height="40"><span>Auto ride<small>Travel</small></span><b>−₹80</b></li><li><img src="img/emoji/cart.webp" alt="" width="40" height="40"><span>DMART<small>Groceries</small></span><b>−₹2,310</b></li><li><img src="img/emoji/moneybag.webp" alt="" width="40" height="40"><span>Rohan<small>Received</small></span><b class="in">+₹1,200</b></li><li><img src="img/emoji/chai.webp" alt="" width="40" height="40"><span>Tea stall<small>Food</small></span><b>−₹40</b></li><li><img src="img/emoji/receipt.webp" alt="" width="40" height="40"><span>Bike loan EMI<small>Loans</small></span><b>−₹8,950</b></li><li><img src="img/emoji/seedling.webp" alt="" width="40" height="40"><span>Nifty 50 SIP<small>Investments</small></span><b>−₹5,000</b></li><li><img src="img/emoji/drum.webp" alt="" width="40" height="40"><span>Spotify<small>Subscriptions</small></span><b>−₹99</b></li><li><img src="img/emoji/bowl.webp" alt="" width="40" height="40"><span>Canteen<small>Food</small></span><b>−₹250</b></li></ul></div>
+        <div class="reader-line" aria-hidden="true"></div>
+        <p class="reader-tag reader-tag-in" aria-hidden="true">Bank texts</p>
+        <p class="reader-tag reader-tag-out" aria-hidden="true">Your money diary</p>
+        <span class="chip" id="hero-chip" aria-hidden="true">
+          <span class="chip-sms">Rs.450.00 debited from a/c **4821 to SWIGGY</span>
+          <span class="chip-entry"><img src="img/emoji/pizza.webp" alt="" width="40" height="40"><span class="chip-name">Swiggy<small>Food · HDFC ••4821</small></span><span class="chip-amount">−₹450</span></span>
+        </span>
+        <button type="button" class="mate mate-hero" data-mate data-mood="out" aria-label="The MoneyMate note. Tap it for a cash burst.">
+          <span class="mate-shadow"></span>
+          <span class="mate-body">
+            <span class="mate-rs mate-rs-a">₹</span><span class="mate-rs mate-rs-b">₹</span>
+            <span class="mate-eye"><span class="mate-pupil"></span></span><span class="mate-eye"><span class="mate-pupil"></span></span>
+          </span>
+        </button>
+      </figure>
     </section>
 
     <!-- 2 · Message to entry: source and result on one axis -->
@@ -338,22 +362,39 @@
           <h2 id="widgets-title">Your month, on your home screen.</h2>
           <p>Small, medium and large widgets for iPhone: this month, this week, and the month as a calendar. Tap one to jump straight in.</p>
         </header>
-        <div class="home" aria-hidden="true">
-          <div class="w w-s">
-            <span class="w-orb">₹</span><span class="w-k">December</span>
-            <span class="w-big">₹18,420</span><span class="w-t">12% less than Nov</span>
-            <span class="w-bar"><i></i></span>
+        <div class="homes" aria-hidden="true">
+          <div class="phone">
+            <div class="home">
+              <div class="status"><b>9:41</b><span class="dyn"></span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+              <div class="slot slot-m"></div>
+              <div class="slot slot-s"></div>
+              <span class="app mm"><img src="img/icon.webp" alt="" width="60" height="60"></span>
+              <span class="app"></span><span class="app"></span><span class="app"></span>
+              <div class="w w-l">
+                <div class="w-head"><span class="w-orb">₹</span><span class="w-k">December<small>Wed, 30 Dec</small></span><span class="w-total">₹18,420<small class="down">↓ 12% vs Nov</small></span></div>
+                <div class="w-budget"><span>Budget</span><b>₹25,500 · 72%</b></div>
+                <span class="w-bar blue"><i></i></span>
+                <div class="w-days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                <div class="w-cal"></div>
+                <div class="w-foot"><span><b>₹614<small>/day</small></b>Daily average</span><span><b>4<small>days</small></b>No-spend</span><span><b>14 Dec</b>Biggest day</span></div>
+              </div>
+              <div class="dock"><span class="app"></span><span class="app"></span><span class="app"></span><span class="app"></span></div>
+            </div>
           </div>
           <div class="w w-m">
-            <div class="w-row"><span class="w-orb">₹</span><span class="w-k">December<small><i></i>On track · 72% used</small></span><span class="w-plus">+</span></div>
+            <div class="w-head"><span class="w-orb">₹</span><span class="w-k">December<small><i></i>On track · 72% used</small></span><span class="w-plus">+</span></div>
             <span class="w-bar striped"><i></i></span>
-            <div class="w-row"><span class="w-big">₹18,420<small>spent</small></span><span class="w-week"><i style="--h:.4"></i><i style="--h:.7"></i><i style="--h:.3"></i><i style="--h:.9"></i><i style="--h:.5"></i><i style="--h:.2"></i><i style="--h:.6"></i></span></div>
+            <div class="w-row"><span class="w-big">₹18,420<small>spent</small></span><span class="w-weekbox"><span class="w-week"><i style="--h:.4"></i><i style="--h:.7"></i><i style="--h:.3"></i><i style="--h:.9" class="now"></i><i class="later"></i><i class="later"></i><i class="later"></i></span><small>₹4,310 this week</small></span></div>
           </div>
-          <div class="w w-l">
-            <div class="w-row"><span class="w-k">December</span><span class="w-big">₹18,420</span></div>
-            <div class="w-cal"></div>
+          <div class="w w-s">
+            <div class="w-head"><span class="w-orb">₹</span><span class="w-k">December</span></div>
+            <span class="w-big">₹18,420</span>
+            <small class="down">↓ 12% vs Nov</small>
+            <div class="w-budget"><span>Budget</span><b>72%</b></div>
+            <span class="w-bar pink"><i></i></span>
           </div>
-          <span class="app a1"></span><span class="app a2"></span><span class="app a3"></span><span class="app a4"></span>
+          <p class="w-cap cap-m">Medium · this week</p>
+          <p class="w-cap cap-s">Small · this month</p>
         </div>
       </div>
     </section>
@@ -403,13 +444,13 @@
       <div class="privacy-body">
         <table>
           <caption>What MoneyMate keeps, and where it goes</caption>
-          <thead><tr><th scope="col">What</th><th scope="col">Where it goes</th></tr></thead>
+          <thead><tr><th scope="col">What</th><td class="route-head" aria-hidden="true"><span>Phone</span><span>Internet</span></td><th scope="col">Where it goes</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Accounts, transactions, budgets, investments</th><td>Stay on your phone. Never uploaded.</td></tr>
-            <tr><th scope="row">Bank SMS on Android</th><td>Read on the phone and turned into entries. The text isn't stored or sent.</td></tr>
-            <tr><th scope="row">Voice</th><td>On-device speech recognition and speech.</td></tr>
-            <tr><th scope="row">Market indices</th><td>Fetched from a public quote service. No personal data is sent.</td></tr>
-            <tr><th scope="row">Smarter replies, off by default</th><td>If you turn it on, only a message the assistant couldn't understand, plus your category and account names, goes to Claude through MoneyMate's server. Never balances or transactions.</td></tr>
+            <tr><th scope="row">Accounts, transactions, budgets, investments</th><td class="route" aria-hidden="true" data-route="stay"><span class="route-track"><i class="run"><b></b></i></span></td><td>Stay on your phone. Never uploaded.</td></tr>
+            <tr><th scope="row">Bank SMS on Android</th><td class="route" aria-hidden="true" data-route="stay"><span class="route-track"><i class="run"><b></b></i></span></td><td>Read on the phone and turned into entries. The text isn't stored or sent.</td></tr>
+            <tr><th scope="row">Voice</th><td class="route" aria-hidden="true" data-route="stay"><span class="route-track"><i class="run"><b></b></i></span></td><td>On-device speech recognition and speech.</td></tr>
+            <tr><th scope="row">Market indices</th><td class="route" aria-hidden="true" data-route="in"><span class="route-track"><i class="run"><b></b></i></span></td><td>Fetched from a public quote service. No personal data is sent.</td></tr>
+            <tr><th scope="row">Smarter replies, off by default</th><td class="route" aria-hidden="true" data-route="out"><span class="route-track"><i class="run"><b></b></i></span></td><td>If you turn it on, only a message the assistant couldn't understand, plus your category and account names, goes to Claude through MoneyMate's server. Never balances or transactions.</td></tr>
           </tbody>
         </table>
         <div class="privacy-facts">

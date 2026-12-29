@@ -136,10 +136,16 @@ function chipLoop() {
   }
   chipTimer = setTimeout(chipLoop, next === 'entry' ? 3200 : 2300);
 }
-heroChip && (heroChip.dataset.state = 'sms');
+heroChip && (heroChip.dataset.state = reduce ? 'entry' : 'sms');
 setTimeout(chipLoop, 1500);
 
-/* The message is carried from the sentence into the next scene, where it gets read. */
+/* The reader's stream only runs while it is on screen. */
+{
+  const reader = $('.reader');
+  if (reader) new IntersectionObserver(([e]) => reader.classList.toggle('is-off', !e.isIntersecting)).observe(reader);
+}
+
+/* The alert is carried from the reader into the next scene, where it gets read. */
 const smsScene = $('.sms');
 const smsCard = $('.sms-card');
 let ghost = null;
@@ -456,9 +462,10 @@ function progressOf(el) {
     const fan = ease(range(p, 0.04, 0.38));
     const flip = ease(range(p, 0.45, 0.62)) - ease(range(p, 0.78, 0.92));
     const w = c1.offsetWidth;
-    c3.style.transform = `translate3d(${-0.36 * w * fan}px, ${(28 - 70 * fan) * 1}px, ${-60 + 20 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${-11 * fan}deg)`;
-    c2.style.transform = `translate3d(${0.34 * w * fan}px, ${(14 + 10 * fan) * 1}px, ${-30 + 10 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${8 * fan}deg)`;
-    c1.style.transform = `translate3d(0, ${40 * fan - 6}px, ${30 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${-2 * fan}deg) rotateY(${180 * flip}deg) scale(${1 + 0.05 * fan})`;
+    // The fan opens up and down as well as sideways, so the cards fill the stage.
+    c3.style.transform = `translate3d(${-0.24 * w * fan}px, ${28 * (1 - fan) - 0.36 * w * fan}px, ${-60 + 20 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${-13 * fan}deg)`;
+    c2.style.transform = `translate3d(${0.26 * w * fan}px, ${14 * (1 - fan) + 0.3 * w * fan}px, ${-30 + 10 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${9 * fan}deg)`;
+    c1.style.transform = `translate3d(${-0.04 * w * fan}px, ${-6 + 0.02 * w * fan}px, ${30 * fan}px) rotateX(${12 * (1 - fan)}deg) rotateZ(${-3 * fan}deg) rotateY(${180 * flip}deg) scale(${1 + 0.06 * fan})`;
   };
 
   const NAMES = { visa: 'VISA', mastercard: 'Mastercard', rupay: 'RuPay', amex: 'American Express', diners: 'Diners Club' };
@@ -541,23 +548,78 @@ function progressOf(el) {
   };
 }
 
-/* 8 · Widgets drop onto the home screen one by one. */
+/* 8 · Widgets: the phone arrives, its widgets fill in, then the small and medium ones lift out to be read. */
 {
   const scene = $('.widgets');
-  const items = $$('.w, .app', scene);
+  const homes = $('.homes', scene);
+  const phone = $('.phone', scene);
+  const wm = $('.w-m', scene);
+  const ws = $('.w-s', scene);
+  const wl = $('.w-l', scene);
+  const slotM = $('.slot-m', scene);
+  const slotS = $('.slot-s', scene);
+  const capM = $('.cap-m', scene);
+  const capS = $('.cap-s', scene);
+  const bars = $$('.w-bar', scene);
+  const narrow = matchMedia('(max-width: 860px)');
+
+  // December 2026, weeks starting Monday: the 1st is a Tuesday, today is the 30th.
   const cal = $('.w-cal', scene);
-  for (let i = 0; i < 35; i++) {
+  const days = [];
+  const pad = () => {
+    const blank = document.createElement('i');
+    blank.className = 'pad';
+    cal.append(blank);
+  };
+  pad();
+  for (let d = 1; d <= 31; d++) {
     const cell = document.createElement('i');
-    const v = i > 28 ? 0 : ((i * 37) % 11) / 10;
-    cell.style.setProperty('--v', i % 7 === 3 ? 0 : v);
+    cell.textContent = d;
+    const none = [3, 9, 17, 24].includes(d); // the four no-spend days
+    const v = d === 14 ? 1 : none ? 0 : 0.12 + (((d * 37) % 11) / 10) * 0.6;
+    cell.style.setProperty('--v', v.toFixed(2));
+    if (d === 30) cell.classList.add('today');
+    if (d === 31) cell.classList.add('later');
+    if (v > 0.55) cell.classList.add('hot');
     cal.append(cell);
+    days.push(cell);
   }
+  while (cal.children.length % 7) pad();
+
+  const place = (el, x, y, k) => (el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k.toFixed(4)})`);
   handlers.widgets = (p) => {
-    items.forEach((el, i) => {
-      const k = reduce ? 1 : ease(range(p * 1.5 - i * 0.1, 0, 0.35));
-      el.style.setProperty('--k', k);
-      el.style.setProperty('--o', Math.min(1, k * 1.4));
-    });
+    const po = reduce ? 1 : ease(range(p, 0, 0.16));
+    phone.style.setProperty('--po', po.toFixed(3));
+    [wm, ws, wl].forEach((el, i) => el.style.setProperty('--o', (reduce ? 1 : ease(range(p, 0.06 + i * 0.05, 0.22 + i * 0.05))).toFixed(3)));
+    const fill = reduce ? 1 : ease(range(p, 0.2, 0.42));
+    bars.forEach((b) => b.style.setProperty('--fill', fill.toFixed(3)));
+    const lit = reduce ? 31 : Math.round(range(p, 0.2, 0.5) * 31);
+    days.forEach((c, i) => c.style.setProperty('--lit', i < lit ? 1 : 0));
+
+    const L = narrow.matches ? 0 : reduce ? 1 : ease(range(p, 0.5, 0.78));
+    homes.style.setProperty('--lift', L.toFixed(3));
+    const h = homes.getBoundingClientRect();
+    const ph = phone.getBoundingClientRect();
+    const mW = wm.offsetWidth;
+    const mH = wm.offsetHeight;
+    const sW = ws.offsetWidth;
+    const sH = ws.offsetHeight;
+    const slotMid = slotM.getBoundingClientRect();
+    const slotSmall = slotS.getBoundingClientRect();
+    // Lifted: larger, to the left of the phone, just overlapping its edge.
+    const zone = ph.left - h.left;
+    const S = Math.min(1.3, (zone * 1.12) / mW);
+    const gap = mH * 0.32;
+    const stack = mH * S + gap + sH * S;
+    const xm = Math.max(0, zone - mW * S * 0.86);
+    const ym = ph.top - h.top + (ph.height - stack) * 0.42;
+    const xs = xm + mW * S * 0.12;
+    const ys = ym + mH * S + gap;
+    const lerp = (a, b) => a + (b - a) * L;
+    place(wm, lerp(slotMid.left - h.left, xm), lerp(slotMid.top - h.top, ym), lerp(slotMid.width / mW, S));
+    place(ws, lerp(slotSmall.left - h.left, xs), lerp(slotSmall.top - h.top, ys), lerp(slotSmall.width / sW, S));
+    capM.style.transform = `translate(${xm.toFixed(1)}px, ${(ym - 26).toFixed(1)}px)`;
+    capS.style.transform = `translate(${xs.toFixed(1)}px, ${(ys - 26).toFixed(1)}px)`;
   };
 }
 
@@ -665,11 +727,14 @@ function progressOf(el) {
 const nights = $$('[data-tone="night"]');
 const themeMeta = $('meta[name="theme-color"]');
 const progressBar = $('.progress i');
+const dockEl = $('.site-head');
 let queued = false;
 function frame() {
   queued = false;
   carry();
-  progressBar?.style.setProperty('--read', (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4));
+  const read = (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4);
+  progressBar?.style.setProperty('--read', read);
+  dockEl?.style.setProperty('--read', read);
   for (const el of scenes) {
     const r = el.getBoundingClientRect();
     if (r.bottom < -innerHeight * 0.5 || r.top > innerHeight * 1.5) continue;
@@ -711,6 +776,70 @@ const reveal = new IntersectionObserver(
   { threshold: 0.18 },
 );
 $$('[data-reveal]').forEach((el) => reveal.observe(el));
+
+// The floating header: shows once the opening's menu has scrolled away, steps aside while you read down, returns on the way up.
+{
+  const dock = dockEl;
+  const heroMenu = $('.opening > .menu');
+  if (dock && heroMenu) {
+    let past = false;
+    let away = false;
+    let lastY = scrollY;
+    const sync = () => {
+      const on = past && !away;
+      dock.classList.toggle('on', on);
+      dock.inert = !on;
+      if (on) dock.classList.add('met');
+    };
+    new IntersectionObserver(([e]) => {
+      past = !e.isIntersecting && e.boundingClientRect.top < 0;
+      sync();
+    }).observe(heroMenu);
+    addEventListener(
+      'scroll',
+      () => {
+        const d = scrollY - lastY;
+        if (Math.abs(d) < 8) return;
+        away = d > 0 && scrollY > innerHeight * 1.2;
+        lastY = scrollY;
+        sync();
+      },
+      { passive: true },
+    );
+
+    // The section you're in gets a soft pill that slides between links.
+    const links = $$('.sh-nav a', dock);
+    const pill = $('.sh-pill', dock);
+    const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+    const inView = new Set();
+    const mark = () => {
+      const id = [...byId.keys()].reverse().find((k) => inView.has(k));
+      const link = id ? byId.get(id) : null;
+      links.forEach((l) => (l === link ? l.setAttribute('aria-current', 'location') : l.removeAttribute('aria-current')));
+      if (link) {
+        pill.style.setProperty('--px', link.offsetLeft + 'px');
+        pill.style.setProperty('--pw', link.offsetWidth + 'px');
+      }
+      pill.style.setProperty('--po', link ? 1 : 0);
+    };
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id)));
+        mark();
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    byId.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) spy.observe(el);
+    });
+    addEventListener('resize', mark);
+  }
+}
+
+// The privacy routes only move while the table is on screen.
+const privacy = $('.privacy');
+if (privacy) new IntersectionObserver(([e]) => privacy.classList.toggle('in-view', e.isIntersecting)).observe(privacy);
 
 /* ── 4 · Assistant: scripted sample replies ────────────────────────────── */
 {
