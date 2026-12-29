@@ -152,12 +152,68 @@ if (heroChip && smsCard && !reduce) {
   ghost.style.visibility = 'hidden';
   document.body.append(ghost);
 }
+/* Where the browser can tie an animation to the scroll position, it moves the badge itself,
+   in the same frame as the page. Script that waits for scroll events trails behind on phones. */
+const scrollDriven = !!ghost && CSS.supports?.('animation-timeline: scroll()');
+let carryCss = null;
+function planCarry() {
+  if (!scrollDriven) return;
+  const sy = scrollY;
+  const a = heroChip.getBoundingClientRect();
+  const stage = $('.stage', smsScene);
+  const sceneTop = smsScene.getBoundingClientRect().top + sy;
+  const c = smsCard.getBoundingClientRect();
+  const offset = c.top - stage.getBoundingClientRect().top;
+  const end = Math.max(1, sceneTop);
+  const A = { x: a.left, y: a.top + sy };
+  const B = { x: c.left, y: sceneTop + offset };
+  const scale = c.width / a.width;
+  ghost.style.width = a.width + 'px';
+  ghost.style.height = a.height + 'px';
+  const pct = (t) => (t * 100).toFixed(2) + '%';
+  let frames = '';
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40;
+    const e = ease(t);
+    const x = A.x + (B.x - A.x) * e;
+    const y = A.y - t * end + (B.y - A.y) * e;
+    const o = t === 0 ? 0 : 1 - range(t, 0.75, 1);
+    frames += `${pct(t)}{transform:translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${(1 + (scale - 1) * e).toFixed(4)});opacity:${o.toFixed(3)}}`;
+  }
+  const css = `@keyframes mm-carry{${frames}}
+@keyframes mm-hero{0%{opacity:1}0.3%,100%{opacity:0}}
+@keyframes mm-card{0%,72%{opacity:0}100%{opacity:1}}
+.ghost-chip{visibility:visible;opacity:0;animation:mm-carry linear both;animation-timeline:scroll(root block);animation-range:0px ${end}px}
+#hero-chip{animation:mm-hero linear;animation-timeline:scroll(root block);animation-range:0px ${end}px}
+.sms-card{animation:mm-card linear;animation-timeline:scroll(root block);animation-range:0px ${end}px}`;
+  if (!carryCss) document.head.append((carryCss = document.createElement('style')));
+  carryCss.textContent = css;
+}
+if (scrollDriven) {
+  ghost.style.removeProperty('visibility');
+  ghost.style.animation = 'none';
+  planCarry();
+  ghost.style.removeProperty('animation');
+  let wide = innerWidth;
+  // Phones change the height as the address bar hides; only a real resize moves the badge's path.
+  addEventListener('resize', () => {
+    if (innerWidth !== wide) {
+      wide = innerWidth;
+      planCarry();
+    }
+  });
+  // The title slides in on load; measure again once it has settled.
+  document.fonts?.ready.then(() => setTimeout(planCarry, 1400));
+  setTimeout(planCarry, 2400);
+  addEventListener('load', planCarry);
+}
 function carry() {
   if (!ghost) return;
   const end = smsScene.offsetTop;
   const t = clamp(scrollY / Math.max(1, end));
   scrolledAway = scrollY > 8;
   if (scrolledAway && heroChip.dataset.state !== 'sms') heroChip.dataset.state = 'sms';
+  if (scrollDriven) return;
   const a = heroChip.getBoundingClientRect();
   const b = smsCard.getBoundingClientRect();
   if (t <= 0.001 || t >= 0.999) {
