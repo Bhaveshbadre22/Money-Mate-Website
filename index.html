@@ -28,6 +28,8 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
 
   <main id="main">
 
@@ -49,6 +51,14 @@
         </span></span></span></span>
         <span class="line"><span>MoneyMate writes it down.</span></span>
       </h1>
+
+      <button type="button" class="mate mate-hero" data-mate data-mood="out" aria-label="The MoneyMate note. Tap it for a cash burst.">
+        <span class="mate-shadow"></span>
+        <span class="mate-body">
+          <span class="mate-rs mate-rs-a">₹</span><span class="mate-rs mate-rs-b">₹</span>
+          <span class="mate-eye"><span class="mate-pupil"></span></span><span class="mate-eye"><span class="mate-pupil"></span></span>
+        </span>
+      </button>
 
       <p class="context">A personal finance app for India. Your records stay on your phone, and it never asks for your bank login.</p>
 
@@ -99,6 +109,21 @@
           <li><strong>iPhone</strong> can't let apps read SMS, so MoneyMate gives you a ready-made Shortcut that passes each alert in.</li>
         </ul>
       </div>
+    </section>
+
+    <!-- Between scenes: the messages people actually get, moving with the scroll -->
+    <section class="ticker" aria-label="Sample bank messages">
+      <div class="ticker-row" data-dir="-1"><p class="ticker-track">
+        <span class="tk">Rs.<b>450.00</b> debited from a/c **4821 to SWIGGY</span><i class="tk-note">₹</i>
+        <span class="tk">INR <b>1,200.00</b> credited to a/c **4821 by ROHAN</span><i class="tk-note">₹</i>
+        <span class="tk">Sent Rs.<b>99.00</b> via UPI to SPOTIFY</span><i class="tk-note">₹</i>
+      </p></div>
+      <div class="ticker-row outline" data-dir="1"><p class="ticker-track">
+        <span class="tk">Rs.<b>2,310</b> spent on card **9921 at DMART</span><i class="tk-note">₹</i>
+        <span class="tk">EMI of Rs.<b>8,950</b> debited for loan **3310</span><i class="tk-note">₹</i>
+        <span class="tk">Rs.<b>60.00</b> paid to CHAI POINT via UPI</span><i class="tk-note">₹</i>
+      </p></div>
+      <p class="sample ticker-sample">Sample messages</p>
     </section>
 
     <!-- 3 · The island: a labelled sample to change, control under the result -->
@@ -336,6 +361,13 @@
 
     <!-- 10 · Get the app: the chosen item next to the final step -->
     <section class="get" id="get" aria-labelledby="get-title" data-reveal>
+      <button type="button" class="mate mate-get" data-mate data-mood="happy" aria-label="The MoneyMate note, happy. Tap it for a cash burst.">
+        <span class="mate-shadow"></span>
+        <span class="mate-body">
+          <span class="mate-rs mate-rs-a">₹</span><span class="mate-rs mate-rs-b">₹</span>
+          <span class="mate-eye"><span class="mate-pupil"></span></span><span class="mate-eye"><span class="mate-pupil"></span></span>
+        </span>
+      </button>
       <div class="get-chip" aria-hidden="true">
         <img src="img/emoji/pizza.webp" alt="" width="40" height="40"><span class="chip-name">Swiggy<small>Food · HDFC ••4821</small></span><span class="chip-amount">−₹450</span><span class="tick">Saved</span>
       </div>

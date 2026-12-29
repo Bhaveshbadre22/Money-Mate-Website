@@ -15,6 +15,105 @@ const ease = (t) => 1 - Math.pow(1 - t, 3);
 const range = (p, a, b) => clamp((p - a) / (b - a));
 const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 
+
+/* ── Cash bursts: little ₹ notes that fly out of a tap ─────────────────── */
+function burst(x, y, { count = 16, tone = 'in', spread = 75, power = 1 } = {}) {
+  if (reduce) return;
+  for (let i = 0; i < count; i++) {
+    const n = document.createElement('span');
+    n.className = 'cash';
+    n.dataset.tone = tone;
+    n.textContent = '₹';
+    document.body.append(n);
+    const a = ((-90 + (Math.random() * 2 - 1) * spread) * Math.PI) / 180;
+    const v = (170 + Math.random() * 260) * power;
+    const dx = Math.cos(a) * v;
+    const dy = Math.sin(a) * v;
+    const fall = 240 + Math.random() * 260;
+    const spin = (Math.random() * 2 - 1) * 540;
+    const flip = 180 + Math.random() * 540;
+    const s0 = 0.5 + Math.random() * 0.5;
+    n.animate(
+      [
+        { transform: `translate(${x}px, ${y}px) rotate(0deg) rotate3d(1, .3, 0, 0deg) scale(.2)`, opacity: 1 },
+        { transform: `translate(${x + dx * 0.7}px, ${y + dy * 0.7}px) rotate(${spin * 0.4}deg) rotate3d(1, .3, 0, ${flip * 0.4}deg) scale(${s0 + 0.3})`, opacity: 1, offset: 0.3 },
+        { transform: `translate(${x + dx}px, ${y + dy + fall}px) rotate(${spin}deg) rotate3d(1, .3, 0, ${flip}deg) scale(${s0})`, opacity: 0 },
+      ],
+      { duration: 1100 + Math.random() * 700, easing: 'cubic-bezier(.15, .7, .35, 1)', delay: Math.random() * 90, fill: 'backwards' },
+    ).onfinish = () => n.remove();
+  }
+}
+const burstFrom = (el, opts) => {
+  const r = el.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, opts);
+};
+
+/* ── The ₹ note mascot: eyes follow you, it blinks, and it cheers up when money is written down ── */
+const pointer = { x: innerWidth / 2, y: innerHeight / 3, at: 0 };
+addEventListener('pointermove', (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY, at: performance.now() }), { passive: true });
+addEventListener('pointerdown', (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY, at: performance.now() }), { passive: true });
+
+const mates = $$('[data-mate]').map((el) => {
+  const body = $('.mate-body', el);
+  const mate = { el, body, focus: null, visible: false };
+  mate.mood = (mood) => {
+    if (el.dataset.mood === mood) return;
+    el.dataset.mood = mood;
+    el.classList.remove('boing');
+    void el.offsetWidth;
+    el.classList.add('boing');
+  };
+  el.addEventListener('click', () => {
+    el.classList.remove('boing');
+    void el.offsetWidth;
+    el.classList.add('boing');
+    burstFrom(el, { tone: el.dataset.mood === 'happy' ? 'in' : 'out', count: 22, power: 1.15 });
+  });
+  new IntersectionObserver(([e]) => (mate.visible = e.isIntersecting)).observe(el);
+  // Blink now and then, sometimes twice.
+  const blink = () => {
+    if (!reduce) {
+      el.style.setProperty('--open', 0.08);
+      setTimeout(() => el.style.setProperty('--open', 1), 120);
+      if (Math.random() < 0.25) setTimeout(() => { el.style.setProperty('--open', 0.08); setTimeout(() => el.style.setProperty('--open', 1), 110); }, 260);
+    }
+    setTimeout(blink, 2200 + Math.random() * 3600);
+  };
+  setTimeout(blink, 1200 + Math.random() * 2000);
+  return mate;
+});
+const heroMate = mates.find((m) => m.el.classList.contains('mate-hero'));
+const getMate = mates.find((m) => m.el.classList.contains('mate-get'));
+
+let wander = { x: 0, y: 0, until: 0 };
+function lookLoop(now) {
+  requestAnimationFrame(lookLoop);
+  if (reduce) return;
+  const idle = now - pointer.at > 2600;
+  if (idle && now > wander.until) wander = { x: Math.random() * innerWidth, y: Math.random() * innerHeight * 0.8, until: now + 900 + Math.random() * 1800 };
+  for (const m of mates) {
+    if (!m.visible) continue;
+    const r = m.el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let tx = pointer.x, ty = pointer.y;
+    if (idle) {
+      const f = m.focus?.();
+      [tx, ty] = f && Math.random() < 0.985 ? f : [wander.x, wander.y];
+    }
+    const dx = tx - cx, dy = ty - cy;
+    const d = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(1, d / 320);
+    const max = r.width * 0.055;
+    m.el.style.setProperty('--px', ((dx / d) * max * reach).toFixed(2) + 'px');
+    m.el.style.setProperty('--py', ((dy / d) * max * reach).toFixed(2) + 'px');
+    m.el.style.setProperty('--ry', clamp(dx / 40, -16, 16).toFixed(2) + 'deg');
+    m.el.style.setProperty('--rx', clamp(-dy / 40, -12, 12).toFixed(2) + 'deg');
+    m.el.style.setProperty('--dilate', d < 140 ? 1.25 : 1);
+  }
+}
+requestAnimationFrame(lookLoop);
+
 /* ── Opening ───────────────────────────────────────────────────────────── */
 const root = document.documentElement;
 (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => root.classList.add('is-ready')));
@@ -29,7 +128,10 @@ function chipLoop() {
     return;
   }
   const next = heroChip.dataset.state === 'entry' ? 'sms' : 'entry';
-  if (!scrolledAway) heroChip.dataset.state = next;
+  if (!scrolledAway) {
+    heroChip.dataset.state = next;
+    heroMate?.mood(next === 'entry' ? 'happy' : 'out');
+  }
   chipTimer = setTimeout(chipLoop, next === 'entry' ? 3200 : 2300);
 }
 heroChip && (heroChip.dataset.state = 'sms');
@@ -256,11 +358,15 @@ function progressOf(el) {
     render(forced ?? scrollScene, true);
   }
   $$('[data-flow]', scene).forEach((b) => b.addEventListener('click', () => setFlow(b.dataset.flow)));
-  $('[data-island-add]', scene).addEventListener('click', () => {
+  const addIt = () => {
+    const first = !added;
     added = true;
     if (shownScene === 0) forced = 6;
     render(forced ?? Math.max(1, scrollScene), true);
-  });
+    if (first) setTimeout(() => burstFrom($('.creature', scene), { tone: 'in', count: 18, power: 0.9 }), 120);
+  };
+  $('[data-island-add]', scene).addEventListener('click', addIt);
+  $('.di-add', scene).addEventListener('click', addIt);
   $('[data-island-replay]', scene).addEventListener('click', () => {
     added = false;
     countdownStart = 0;
@@ -389,10 +495,12 @@ function progressOf(el) {
 /* ── The loop: one read per frame, only for scenes near the screen ─────── */
 const nights = $$('[data-tone="night"]');
 const themeMeta = $('meta[name="theme-color"]');
+const progressBar = $('.progress i');
 let queued = false;
 function frame() {
   queued = false;
   carry();
+  progressBar?.style.setProperty('--read', (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4));
   for (const el of scenes) {
     const r = el.getBoundingClientRect();
     if (r.bottom < -innerHeight * 0.5 || r.top > innerHeight * 1.5) continue;
@@ -536,4 +644,86 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
     }
   }
   if (missing) note.textContent = 'Download links are on their way.';
+}
+
+/* ── Where each mascot looks when you leave it alone ───────────────────── */
+{
+  const center = (el) => () => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  if (heroMate && heroChip) heroMate.focus = center(heroChip);
+  const getChip = $('.get-chip');
+  if (getMate && getChip) getMate.focus = center(getChip);
+  // The last section arrives with a small celebration, once.
+  const get = $('#get');
+  if (get && getChip) {
+    const once = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        once.disconnect();
+        setTimeout(() => burstFrom(getChip, { tone: 'lime', count: 14, power: 0.8 }), 500);
+      },
+      { threshold: 0.55 },
+    );
+    once.observe(get);
+  }
+}
+
+/* ── Message strips: drift on their own, rush and lean with your scroll ── */
+{
+  const rows = $$('.ticker-row').map((row) => {
+    const track = $('.ticker-track', row);
+    const unit = [...track.children];
+    // Repeat the items until one copy is wider than the screen, then double it for a seamless loop.
+    const fill = () => {
+      while (track.scrollWidth < innerWidth * 2.2) for (const n of unit) track.append(n.cloneNode(true));
+    };
+    fill();
+    const copy = [...track.children];
+    for (const n of copy) track.append(n.cloneNode(true));
+    return { track, dir: Number(row.dataset.dir), x: 0, half: () => track.scrollWidth / 2 };
+  });
+  const ticker = $('.ticker');
+  let visible = false;
+  let lastY = scrollY;
+  let speed = 0;
+  if (ticker && !reduce) {
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(ticker);
+    const loop = () => {
+      requestAnimationFrame(loop);
+      const dy = scrollY - lastY;
+      lastY = scrollY;
+      speed += (dy - speed) * 0.12;
+      if (!visible) return;
+      const skew = clamp(-speed * 0.35, -12, 12);
+      for (const r of rows) {
+        r.x += r.dir * (0.6 + Math.abs(speed) * 0.45) * (speed < -0.5 ? -1 : 1);
+        const half = r.half();
+        if (r.x <= -half) r.x += half;
+        if (r.x > 0) r.x -= half;
+        r.track.style.setProperty('--tx', r.x.toFixed(1) + 'px');
+        r.track.style.setProperty('--skew', skew.toFixed(2) + 'deg');
+      }
+    };
+    rows.forEach((r) => (r.x = r.dir > 0 ? -r.half() / 2 : 0));
+    requestAnimationFrame(loop);
+  }
+}
+
+/* ── Buttons lean toward a nearby pointer ──────────────────────────────── */
+if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  for (const b of $$('.ts-button')) {
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty('--mgx', ((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1) + 'px');
+      b.style.setProperty('--mgy', ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + 'px');
+    });
+    b.addEventListener('pointerleave', () => {
+      b.style.setProperty('--mgx', '0px');
+      b.style.setProperty('--mgy', '0px');
+    });
+  }
+  // The opening's button throws a little cash on its way down the page.
+  $('.opening .ts-button')?.addEventListener('click', (e) => burst(e.clientX, e.clientY, { tone: 'in', count: 12, power: 0.8 }));
 }
