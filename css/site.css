@@ -837,6 +837,53 @@ h2 {
 .privacy-facts { display: grid; gap: 1.5rem; color: var(--muted); }
 .privacy-facts strong { color: var(--fg); display: block; font-size: 1.15rem; margin-bottom: .2rem; }
 
+/* ── 8½ · Locked: one outline, one ring, one line at a time ── */
+.lockup { --len: 340vh; --ok: #2BE38A; }
+.lockup .stage { display: grid; place-items: center; align-content: center; gap: clamp(1.5rem, 4vh, 2.5rem); padding-top: clamp(2.5rem, 6vh, 4rem); }
+.lk-words { position: absolute; inset: 0; pointer-events: none; }
+.lk-words span {
+  position: absolute; left: 50%; top: 46%;
+  display: flex; align-items: center; gap: .5em;
+  padding: .4em .95em .4em .45em;
+  border-radius: 99em;
+  background: rgb(255 255 255 / .06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
+  backdrop-filter: blur(6px);
+  font-size: clamp(.85rem, .65rem + .6vw, 1.15rem);
+  white-space: nowrap;
+  color: #fff;
+  will-change: transform, opacity;
+}
+.lk-words img { width: 1.75em; height: 1.75em; }
+.lk-words b { font-weight: 700; letter-spacing: -.01em; }
+.lk-words i { font-style: normal; font-weight: 600; color: var(--muted); }
+.lk-words i.in { color: #2BE38A; }
+.lk-phone {
+  width: min(15rem, 40vw, 30svh);
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lk-pill { fill: rgb(255 255 255 / .9); stroke: none; opacity: var(--pill, 0); }
+.lk-body { stroke: rgb(255 255 255 / .9); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: var(--draw, 1); transition: stroke .5s; }
+.lk-lock { stroke: #fff; stroke-width: 3; opacity: var(--lock, 0); }
+.lk-lock rect { fill: #fff; stroke: none; }
+.lk-shackle { transform: translateY(var(--lift, -9px)); }
+.lk-ring line { stroke: rgb(255 255 255 / .14); stroke-width: 2.4; }
+.lk-ring line.on { stroke: #fff; }
+.lk-face path { stroke: #fff; stroke-width: 2.4; opacity: var(--face, 0); }
+.lk-check { stroke: var(--ok); stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: var(--tick, 1); }
+.lockup.is-ok .lk-body { stroke: var(--ok); }
+.lockup.is-ok .lk-ring line { stroke: var(--ok); }
+.lockup.is-locked .lk-body { stroke: var(--lime); }
+
+.lk-say { display: grid; text-align: center; font-size: clamp(1.7rem, .9rem + 3vw, 3.6rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+.lk-say span { grid-area: 1 / 1; opacity: var(--o, 0); translate: 0 calc((1 - var(--o, 0)) * .4em); text-wrap: balance; }
+.lk-note { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(1.25rem, 4vh, 2.5rem); text-align: center; font-size: .85rem; color: var(--muted); }
+.lk-note .sample { display: inline; }
+
+
 /* ── 10 · Get the app ── */
 .get { padding: clamp(6rem, 18vh, 12rem) var(--gutter) clamp(4rem, 10vh, 7rem); display: grid; justify-items: center; text-align: center; gap: 1.6rem; }
 .get h2 { font-size: clamp(2.6rem, 1rem + 6vw, 8.5rem); letter-spacing: -.05em; max-width: 13ch; }

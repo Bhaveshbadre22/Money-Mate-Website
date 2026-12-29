@@ -21,10 +21,10 @@
   <link rel="preload" href="fonts/PlusJakartaSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/PlusJakartaSans_500Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/menu.css?v=3">
-  <link rel="stylesheet" href="css/site.css?v=3">
+  <link rel="stylesheet" href="css/site.css?v=4">
   <script>document.documentElement.classList.add('js')</script>
   <script src="js/menu.js?v=3" defer></script>
-  <script src="js/site.js?v=3" defer></script>
+  <script src="js/site.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -334,6 +334,45 @@
           </div>
           <span class="app a1"></span><span class="app a2"></span><span class="app a3"></span><span class="app a4"></span>
         </div>
+      </div>
+    </section>
+
+    <!-- 8½ · Locked: scroll pulls your entries into the phone, the lock shuts, your face opens it -->
+    <section class="scene lockup" data-scene="lockup" data-tone="night" aria-labelledby="lockup-title">
+      <div class="stage">
+        <div class="lk-words" aria-hidden="true">
+          <span style="--sx:-34;--sy:-30"><img src="img/emoji/pizza.webp" alt="" width="28" height="28"><b>Swiggy</b><i>−₹450</i></span>
+          <span style="--sx:30;--sy:-34"><img src="img/emoji/coin.webp" alt="" width="28" height="28"><b>HDFC</b><i>••4821</i></span>
+          <span style="--sx:-40;--sy:-6"><img src="img/emoji/moneybag.webp" alt="" width="28" height="28"><b>Rohan</b><i class="in">+₹1,200</i></span>
+          <span style="--sx:38;--sy:-10"><img src="img/emoji/seedling.webp" alt="" width="28" height="28"><b>SIP</b><i>₹5,000</i></span>
+          <span style="--sx:-34;--sy:16"><img src="img/emoji/house.webp" alt="" width="28" height="28"><b>EMI</b><i>₹8,950</i></span>
+          <span style="--sx:34;--sy:14"><img src="img/emoji/bowl.webp" alt="" width="28" height="28"><b>Budget</b><i>Food</i></span>
+          <span style="--sx:-8;--sy:-40"><img src="img/emoji/cart.webp" alt="" width="28" height="28"><b>DMART</b><i>₹2,310</i></span>
+          <span style="--sx:18;--sy:-24"><img src="img/emoji/drum.webp" alt="" width="28" height="28"><b>Spotify</b><i>₹99</i></span>
+        </div>
+
+        <svg class="lk-phone" viewBox="0 0 200 400" aria-hidden="true">
+          <rect class="lk-body" x="2" y="2" width="196" height="396" rx="38" pathLength="1"/>
+          <rect class="lk-pill" x="72" y="16" width="56" height="16" rx="8"/>
+          <g class="lk-lock">
+            <path class="lk-shackle" d="M88 196v-12a12 12 0 0 1 24 0v12"/>
+            <rect x="82" y="196" width="36" height="28" rx="7"/>
+          </g>
+          <g class="lk-ring"></g>
+          <g class="lk-face">
+            <path d="M100 168c17 0 27 12 27 30 0 21-12 38-27 38s-27-17-27-38c0-18 10-30 27-30Z"/>
+            <path d="M90 194v5M110 194v5M100 197v11h-4M91 216c6 5 12 5 18 0"/>
+          </g>
+          <path class="lk-check" d="M80 202l14 14 28-30" pathLength="1"/>
+        </svg>
+
+        <h2 class="lk-say" id="lockup-title">
+          <span>Everything you save goes in.</span>
+          <span>App lock shuts it.</span>
+          <span>Your face opens it.</span>
+          <span>It never leaves your phone.</span>
+        </h2>
+        <p class="lk-note">App lock works with Face ID, Touch ID, fingerprint or your phone's passcode. <span class="sample">Sample entries.</span></p>
       </div>
     </section>
 

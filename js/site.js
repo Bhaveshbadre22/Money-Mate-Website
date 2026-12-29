@@ -492,6 +492,67 @@ function progressOf(el) {
   };
 }
 
+/* ── 8½ · Locked: scroll pulls the entries in, the lock shuts, the ring fills ── */
+{
+  const scene = $('.lockup');
+  if (scene) {
+    const stage = $('.stage', scene);
+    const phone = $('.lk-phone', scene);
+    const words = $$('.lk-words span', scene);
+    const says = $$('.lk-say span', scene);
+    const ring = $('.lk-ring', scene);
+    const N = 60;
+    const ticks = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', (100 + Math.cos(a) * 54).toFixed(2));
+      l.setAttribute('y1', (202 + Math.sin(a) * 54).toFixed(2));
+      l.setAttribute('x2', (100 + Math.cos(a) * 62).toFixed(2));
+      l.setAttribute('y2', (202 + Math.sin(a) * 62).toFixed(2));
+      ring.append(l);
+      ticks.push(l);
+    }
+    const SAY = [[0, 0.36], [0.36, 0.6], [0.6, 0.88], [0.88, 1.01]];
+    let lit = -1;
+    handlers.lockup = (p) => {
+      const set = (k, v) => scene.style.setProperty(k, v);
+      set('--draw', (1 - ease(range(p, 0, 0.14))).toFixed(3));
+      set('--pill', range(p, 0.1, 0.16).toFixed(3));
+      // Where the phone's screen centre sits, relative to the spot the words start from.
+      const s = stage.getBoundingClientRect();
+      const f = phone.getBoundingClientRect();
+      const tx = f.left + f.width / 2 - (s.left + s.width / 2);
+      const ty = f.top + f.height * 0.505 - (s.top + s.height * 0.46);
+      words.forEach((w, i) => {
+        const t = ease(range(p, 0.04 + i * 0.03, 0.26 + i * 0.03));
+        const edge = s.width / 2 - w.offsetWidth / 2 - 14;
+        const x = clamp((Number(w.style.getPropertyValue('--sx')) * s.width) / 100, -edge, edge);
+        const y = (Number(w.style.getPropertyValue('--sy')) * innerHeight) / 100;
+        w.style.transform = `translate(-50%, -50%) translate(${(x + (tx - x) * t).toFixed(1)}px, ${(y + (ty - y) * t).toFixed(1)}px) scale(${(1 - 0.8 * t).toFixed(3)})`;
+        w.style.opacity = (range(p, 0, 0.05) * (1 - range(t, 0.5, 1))).toFixed(3);
+      });
+      set('--lock', (range(p, 0.34, 0.4) * (1 - range(p, 0.58, 0.63))).toFixed(3));
+      set('--lift', (-9 * (1 - ease(range(p, 0.42, 0.5)))).toFixed(2) + 'px');
+      scene.classList.toggle('is-locked', p >= 0.5 && p < 0.9);
+      ring.style.opacity = (range(p, 0.6, 0.65)).toFixed(3);
+      set('--face', (range(p, 0.62, 0.67) * (1 - range(p, 0.88, 0.91))).toFixed(3));
+      const n = Math.round(range(p, 0.64, 0.87) * N);
+      if (n !== lit) {
+        ticks.forEach((l, i) => l.classList.toggle('on', i < n));
+        lit = n;
+      }
+      scene.classList.toggle('is-ok', p >= 0.9);
+      set('--tick', (1 - ease(range(p, 0.9, 0.96))).toFixed(3));
+      says.forEach((el, i) => {
+        const [a, b] = SAY[i];
+        const o = (i === 0 ? 1 : range(p, a, a + 0.04)) * (b > 1 ? 1 : 1 - range(p, b - 0.04, b));
+        el.style.setProperty('--o', o.toFixed(3));
+      });
+    };
+  }
+}
+
 /* ── The loop: one read per frame, only for scenes near the screen ─────── */
 const nights = $$('[data-tone="night"]');
 const themeMeta = $('meta[name="theme-color"]');
@@ -727,3 +788,4 @@ if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   // The opening's button throws a little cash on its way down the page.
   $('.opening .ts-button')?.addEventListener('click', (e) => burst(e.clientX, e.clientY, { tone: 'in', count: 12, power: 0.8 }));
 }
+
