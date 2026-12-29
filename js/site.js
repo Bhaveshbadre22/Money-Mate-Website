@@ -439,6 +439,8 @@ function progressOf(el) {
   const ticks = $$('.budget-bar span', scene);
   const dots = $$('.emi-dots li', scene);
   const spark = $('.spark', scene);
+  const accPanel = $('.p-accounts', scene);
+  const accTotal = $('.acc-total b', scene);
   const local = (el) => {
     const r = el.getBoundingClientRect();
     return clamp(1 - (r.left + r.width * 0.3 - innerWidth * 0.15) / (innerWidth * 0.6));
@@ -456,6 +458,12 @@ function progressOf(el) {
     const e = reduce ? 1 : local(dots[0].closest('.panel'));
     dots.forEach((d, i) => d.classList.toggle('paid', i < Math.round(2 + e * 5)));
     spark.style.setProperty('--draw', reduce ? 1 : local(spark.closest('.panel')));
+    // The SIP reminder drops in once the Investments card reaches the middle, and leaves if you scroll back.
+    spark.closest('.panel').classList.toggle('ping', reduce || local(spark.closest('.panel')) > 0.45);
+    // Accounts fan out of a stack while the section rises into view, and the total counts up.
+    const k = reduce ? 1 : ease(clamp((innerHeight * 0.8 - accPanel.getBoundingClientRect().top) / (innerHeight * 0.5)));
+    accPanel.style.setProperty('--fan', k.toFixed(3));
+    accTotal.textContent = rupees(127310 * k);
   };
 }
 

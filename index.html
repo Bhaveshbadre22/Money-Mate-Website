@@ -21,10 +21,10 @@
   <link rel="preload" href="fonts/PlusJakartaSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/PlusJakartaSans_500Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/menu.css?v=3">
-  <link rel="stylesheet" href="css/site.css?v=4">
+  <link rel="stylesheet" href="css/site.css?v=6">
   <script>document.documentElement.classList.add('js')</script>
   <script src="js/menu.js?v=3" defer></script>
-  <script src="js/site.js?v=4" defer></script>
+  <script src="js/site.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -82,7 +82,6 @@
           <p class="sms-text">
             HDFC Bank: <mark data-f="0">Rs.450.00</mark> debited from a/c <mark data-f="1">**4821</mark> on <mark data-f="3">29-12-26</mark> to VPA <mark data-f="2">swiggy@icici</mark>. UPI Ref 436512987103.
           </p>
-          <span class="sample">Sample message</span>
         </figure>
 
         <svg class="wires" aria-hidden="true"><defs><marker id="wire-dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7"><circle cx="5" cy="5" r="4" fill="#2F6BFF"/></marker></defs><path data-f="0"/><path data-f="1"/><path data-f="2"/><path data-f="3"/></svg>
@@ -123,7 +122,6 @@
         <span class="tk">EMI of Rs.<b>8,950</b> debited for loan **3310</span><i class="tk-note">₹</i>
         <span class="tk">Rs.<b>60.00</b> paid to CHAI POINT via UPI</span><i class="tk-note">₹</i>
       </p></div>
-      <p class="sample ticker-sample">Sample messages</p>
     </section>
 
     <!-- 3 · The island: a labelled sample to change, control under the result -->
@@ -169,7 +167,6 @@
         </div>
 
         <div class="island-controls" role="group" aria-label="Try the island">
-          <p class="sample">Sample alert</p>
           <div class="toggle">
             <button type="button" data-flow="out" aria-pressed="true">Money out</button>
             <button type="button" data-flow="in" aria-pressed="false">Money in</button>
@@ -189,7 +186,6 @@
       </div>
 
       <div class="chat" aria-label="Sample conversation">
-        <p class="sample">Sample conversation</p>
         <ol class="chat-log" aria-live="polite"></ol>
         <div class="prompts" role="group" aria-label="Try a message">
           <button type="button" data-say="add">spent 450 on swiggy yesterday</button>
@@ -235,13 +231,14 @@
         <div class="track-rail">
 
           <article class="panel p-accounts">
-            <img src="img/emoji/house.webp" alt="" width="72" height="72">
+            <img src="img/emoji/moneybag.webp" alt="" width="72" height="72">
             <h3>Accounts</h3>
             <p>Savings from a built-in list of Indian banks, cash and wallets.</p>
-            <ul class="ledger">
-              <li><span>Savings</span><b>₹1,24,300</b></li>
-              <li><span>Cash</span><b>₹2,150</b></li>
-              <li><span>Wallet</span><b>₹860</b></li>
+            <p class="acc-total"><b>₹1,27,310</b><small>across 3 accounts</small></p>
+            <ul class="acc-stack">
+              <li class="acc acc-1"><i>S</i><span>Savings<small>HDFC ••4821</small></span><b>₹1,24,300</b></li>
+              <li class="acc acc-2"><i>₹</i><span>Cash<small>In your pocket</small></span><b>₹2,150</b></li>
+              <li class="acc acc-3"><i>W</i><span>Wallet<small>UPI wallet</small></span><b>₹860</b></li>
             </ul>
             <p class="fine">A bank balance never drops below ₹0. MoneyMate asks you to update it instead.</p>
           </article>
@@ -272,19 +269,28 @@
             <img src="img/emoji/seedling.webp" alt="" width="72" height="72">
             <h3>Investments</h3>
             <p>Holdings, gains and XIRR, SIPs with upcoming instalments, and mutual funds brought in from a CAMS or KFintech statement.</p>
+            <div class="push" aria-hidden="true">
+              <div class="push-card">
+                <img src="img/logo.svg" alt="" width="34" height="34">
+                <div class="push-text">
+                  <p class="push-top"><b>MoneyMate</b><span>now</span></p>
+                  <p class="push-title">SIP day: Nifty 50 Index Fund</p>
+                  <p class="push-body">₹5,000 goes out from HDFC today. MoneyMate has logged it — keep the balance ready.</p>
+                </div>
+              </div>
+            </div>
             <svg class="spark" viewBox="0 0 300 90" aria-hidden="true"><path d="M0 78 C30 70 45 74 70 60 S115 52 140 46 185 50 210 30 260 22 300 10"/></svg>
-            <p class="xirr"><b>14.2%</b> XIRR <small>sample</small></p>
+            <p class="xirr"><b>14.2%</b> XIRR</p>
           </article>
 
           <article class="panel p-reminders">
-            <img src="img/emoji/chai.webp" alt="" width="72" height="72">
+            <img src="img/emoji/stopwatch.webp" alt="" width="72" height="72">
             <h3>Gentle check-ins</h3>
             <p>Morning budget, lunch, evening chai and bedtime nudges, plus bill and EMI reminders with MoneyMate's own sound.</p>
             <ul class="times"><li>8:30 am</li><li>1:15 pm</li><li>5:30 pm</li><li>10:30 pm</li></ul>
           </article>
 
         </div>
-        <p class="sample track-sample">Sample figures</p>
       </div>
     </section>
 
@@ -305,7 +311,6 @@
             <div class="frame f5"><div class="share"><img src="img/logo.svg" alt="" width="40" height="40"><p>My week on MoneyMate</p><p class="big">₹8,240</p><p class="s">2 no-spend days · Food on top</p></div></div>
           </div>
         </div>
-        <p class="sample recap-sample">Sample week</p>
       </div>
     </section>
 
@@ -315,7 +320,6 @@
         <header class="scene-head">
           <h2 id="widgets-title">Your month, on your home screen.</h2>
           <p>Small, medium and large widgets for iPhone: this month, this week, and the month as a calendar. Tap one to jump straight in.</p>
-          <p class="sample">Sample widgets</p>
         </header>
         <div class="home" aria-hidden="true">
           <div class="w w-s">
@@ -372,7 +376,7 @@
           <span>Your face opens it.</span>
           <span>It never leaves your phone.</span>
         </h2>
-        <p class="lk-note">App lock works with Face ID, Touch ID, fingerprint or your phone's passcode. <span class="sample">Sample entries.</span></p>
+        <p class="lk-note">App lock works with Face ID, Touch ID, fingerprint or your phone's passcode.</p>
       </div>
     </section>
 
@@ -424,7 +428,7 @@
   <footer class="foot">
     <p class="foot-brand"><img src="img/logo.svg" alt="" width="28" height="28">MoneyMate</p>
     <p>Designed and developed by <strong>Bhavesh Badre</strong>.</p>
-    <p class="fine">Type: Plus Jakarta Sans and Anton (SIL Open Font License). 3D emoji: Microsoft Fluent Emoji (MIT). Bank names in samples belong to their owners; MoneyMate isn't affiliated with any bank.</p>
+    <p class="fine">Everything shown on this page is sample data.</p>
   </footer>
 </body>
 </html>
