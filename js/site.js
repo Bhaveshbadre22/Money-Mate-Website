@@ -441,6 +441,7 @@ function progressOf(el) {
   const spark = $('.spark', scene);
   const accPanel = $('.p-accounts', scene);
   const accTotal = $('.acc-total b', scene);
+  const nudgeCard = $('.p-reminders', scene);
   const local = (el) => {
     const r = el.getBoundingClientRect();
     return clamp(1 - (r.left + r.width * 0.3 - innerWidth * 0.15) / (innerWidth * 0.6));
@@ -460,6 +461,8 @@ function progressOf(el) {
     spark.style.setProperty('--draw', reduce ? 1 : local(spark.closest('.panel')));
     // The SIP reminder drops in once the Investments card reaches the middle, and leaves if you scroll back.
     spark.closest('.panel').classList.toggle('ping', reduce || local(spark.closest('.panel')) > 0.45);
+    // The last card never reaches the middle, so it plays once most of it is on screen.
+    nudgeCard?.classList.toggle('ping', reduce || nudgeCard.getBoundingClientRect().left < innerWidth * 0.72);
     // Accounts fan out of a stack while the section rises into view, and the total counts up.
     const k = reduce ? 1 : ease(clamp((innerHeight * 0.8 - accPanel.getBoundingClientRect().top) / (innerHeight * 0.5)));
     accPanel.style.setProperty('--fan', k.toFixed(3));
@@ -498,6 +501,45 @@ function progressOf(el) {
       el.style.setProperty('--o', Math.min(1, k * 1.4));
     });
   };
+}
+
+/* 6½ · Gentle check-ins: the day plays through its four nudges; tap a time to see that one. */
+{
+  const card = $('.p-reminders');
+  if (card) {
+    const chips = $$('.times button', card);
+    const box = $('.push-nudge .push-card', card);
+    const at = $('.nudge-at', card);
+    const title = $('.nudge-title', card);
+    const body = $('.nudge-body', card);
+    let current = 0;
+    let auto = !reduce;
+    let timer = 0;
+    const show = (i) => {
+      current = i;
+      const c = chips[i];
+      chips.forEach((b) => b.setAttribute('aria-pressed', String(b === c)));
+      at.textContent = c.dataset.at;
+      title.textContent = c.dataset.title;
+      body.textContent = c.dataset.body;
+      if (!reduce) {
+        box.classList.remove('swap');
+        void box.offsetWidth;
+        box.classList.add('swap');
+      }
+    };
+    chips.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        auto = false;
+        clearInterval(timer);
+        show(i);
+      }),
+    );
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting && auto) timer = setInterval(() => card.classList.contains('ping') && show((current + 1) % chips.length), 2600);
+    }, { threshold: 0.5 }).observe(card);
+  }
 }
 
 /* ── 8½ · Locked: scroll pulls the entries in, the lock shuts, the ring fills ── */

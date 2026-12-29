@@ -779,13 +779,24 @@ h2 {
 .push-top b { font-weight: 700; letter-spacing: .02em; text-transform: none; }
 .push-title { font-weight: 700; font-size: .92rem; line-height: 1.25; }
 .push-body { font-size: .82rem; line-height: 1.35; color: rgb(255 255 255 / .92); }
-.p-invest.ping .push { --push: 1; }
+.panel.ping .push { --push: 1; }
+.push-nudge { margin-top: auto; }
+.push-card.swap { animation: push-swap .55s var(--spring); }
+@keyframes push-swap { from { opacity: 0; transform: translateY(-1.4rem) scale(.95); } }
 .spark { margin-top: auto; overflow: visible; filter: drop-shadow(0 0 .5rem rgb(255 255 255 / .45)); }
 .spark path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: calc(400 - var(--draw, 0) * 400); }
 .xirr { font-size: 1.1rem; font-weight: 600; }
 .xirr b { font-size: 2.6rem; font-weight: 800; letter-spacing: -.04em; }
 .times { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
-.times li { padding: .45rem .8rem; border-radius: 999px; background: rgb(255 255 255 / .2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); font-weight: 700; font-size: .9rem; }
+.times { margin-top: .4rem; }
+.times button {
+  padding: .45rem .8rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22);
+  font-weight: 700; font-size: .9rem; color: #fff;
+  transition: background-color .3s, color .3s, transform .4s var(--spring);
+}
+.times button:hover { background: rgb(255 255 255 / .26); }
+.times button[aria-pressed="true"] { background: #fff; color: #8A1E52; transform: scale(1.06); box-shadow: 0 .4rem 1rem -.3rem rgb(0 0 0 / .4); }
 
 /* ── 7 · Recap stories ── */
 .recap { --len: 380vh; }

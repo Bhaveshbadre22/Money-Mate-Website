@@ -21,10 +21,10 @@
   <link rel="preload" href="fonts/PlusJakartaSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/PlusJakartaSans_500Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/menu.css?v=3">
-  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/site.css?v=7">
   <script>document.documentElement.classList.add('js')</script>
   <script src="js/menu.js?v=3" defer></script>
-  <script src="js/site.js?v=6" defer></script>
+  <script src="js/site.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -287,7 +287,22 @@
             <img src="img/emoji/stopwatch.webp" alt="" width="72" height="72">
             <h3>Gentle check-ins</h3>
             <p>Morning budget, lunch, evening chai and bedtime nudges, plus bill and EMI reminders with MoneyMate's own sound.</p>
-            <ul class="times"><li>8:30 am</li><li>1:15 pm</li><li>5:30 pm</li><li>10:30 pm</li></ul>
+            <div class="push push-nudge">
+              <div class="push-card">
+                <img src="img/logo.svg" alt="" width="34" height="34">
+                <div class="push-text">
+                  <p class="push-top"><b>MoneyMate</b><span class="nudge-at">8:30 am</span></p>
+                  <p class="push-title nudge-title">Rise &amp; budget 🌅</p>
+                  <p class="push-body nudge-body">Thirty seconds now saves a ₹500 surprise later. See what today can spend.</p>
+                </div>
+              </div>
+            </div>
+            <ul class="times" aria-label="Check-in times">
+              <li><button type="button" aria-pressed="true" data-at="8:30 am" data-title="Rise &amp; budget 🌅" data-body="Thirty seconds now saves a ₹500 surprise later. See what today can spend.">8:30 am</button></li>
+              <li><button type="button" aria-pressed="false" data-at="1:00 pm" data-title="Did you sponsor lunch today? 🍱" data-body="Generous! Tell MoneyMate Assistant in one line and it’s logged.">1:00 pm</button></li>
+              <li><button type="button" aria-pressed="false" data-at="5:30 pm" data-title="Chai pe charcha? ☕" data-body="Let’s track today’s spends while the chai is hot.">5:30 pm</button></li>
+              <li><button type="button" aria-pressed="false" data-at="9:30 pm" data-title="Day’s done. Is your ledger? 📒" data-body="Close today in two minutes with MoneyMate Assistant.">9:30 pm</button></li>
+            </ul>
           </article>
 
         </div>
