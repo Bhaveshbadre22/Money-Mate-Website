@@ -8,6 +8,8 @@ const DOWNLOADS = {
 };
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Lenis smooths wheel and trackpad scrolling; touch keeps the phone's own feel. Off when motion is reduced.
+const lenis = !reduce && window.Lenis ? new window.Lenis({ autoRaf: true, anchors: true, lerp: 0.1 }) : null;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -839,3 +841,27 @@ if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   $('.opening .ts-button')?.addEventListener('click', (e) => burst(e.clientX, e.clientY, { tone: 'in', count: 12, power: 0.8 }));
 }
 
+/* ── Phones: the menu bubble opens into a small square ─────────────────── */
+{
+  const fab = $('.fab');
+  if (fab) {
+    const btn = $('.fab-btn', fab);
+    const menu = $('.fab-menu', fab);
+    const set = (open) => {
+      fab.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      menu.inert = !open;
+      if (open) $('a', menu).focus({ preventScroll: true });
+    };
+    btn.addEventListener('click', () => set(!fab.classList.contains('open')));
+    $$('a', menu).forEach((a) => a.addEventListener('click', () => set(false)));
+    document.addEventListener('pointerdown', (e) => fab.classList.contains('open') && !fab.contains(e.target) && set(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && fab.classList.contains('open')) {
+        set(false);
+        btn.focus();
+      }
+    });
+  }
+}

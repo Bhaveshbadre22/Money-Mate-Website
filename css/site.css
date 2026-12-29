@@ -1197,3 +1197,95 @@ html[data-tone="night"] .grain { opacity: .075; }
   .track-rail { flex-wrap: wrap; transform: none !important; }
   .ghost-chip { display: none; }
 }
+
+/* ── Lenis smooth scroll (its own recommended rules) ── */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ── Phones: logo + a black "Get the app" button up top, the menu in a bubble at the bottom right ── */
+.m-cta, .fab { display: none; }
+@media (max-width: 760px) {
+  .opening > .menu .ts-fold, .opening > .menu .ts-routes, .opening > .menu > a:not(.brand) { display: none !important; }
+  .m-cta {
+    grid-area: menu;
+    justify-self: end;
+    align-self: center;
+    display: inline-flex; align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700; font-size: .95rem;
+    text-decoration: none;
+    box-shadow: 0 .6rem 1.4rem -.6rem rgb(11 15 26 / .6);
+    transition: transform .3s var(--spring), opacity .9s var(--ease) .1s;
+  }
+  .m-cta:active { transform: scale(.96); }
+  .js:not(.is-ready) .m-cta { opacity: 0; transform: translateY(1rem); }
+
+  .fab {
+    --fab-bg: var(--ink); --fab-fg: #fff; --size: 3.6rem;
+    display: block;
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 60;
+  }
+  html[data-tone="night"] .fab { --fab-bg: #F4F6FB; --fab-fg: var(--ink); }
+  .fab-btn {
+    position: relative; z-index: 2;
+    width: var(--size); height: var(--size);
+    border: 0; border-radius: 50%;
+    background: var(--fab-bg);
+    color: var(--fab-fg);
+    box-shadow: 0 .8rem 1.8rem -.6rem rgb(0 0 0 / .45), inset 0 0 0 1px rgb(255 255 255 / .08);
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background-color .45s, color .45s, transform .4s var(--spring);
+  }
+  .fab-btn:active { transform: scale(.92); }
+  .fab-btn i {
+    grid-area: 1 / 1;
+    width: 1.35rem; height: 2px; border-radius: 2px;
+    background: currentColor;
+    translate: 0 var(--y);
+    transition: translate .35s var(--ease), rotate .45s var(--spring);
+  }
+  .fab-btn i:first-child { --y: -.25rem; }
+  .fab-btn i:last-child { --y: .25rem; width: .9rem; justify-self: center; translate: .22rem var(--y); }
+  .fab.open .fab-btn i { --y: 0; }
+  .fab.open .fab-btn i:first-child { rotate: 45deg; }
+  .fab.open .fab-btn i:last-child { rotate: -45deg; width: 1.35rem; translate: 0 0; }
+
+  /* The square grows out of the bubble: a circle clip that opens from the button's centre. */
+  .fab-menu {
+    position: absolute; right: 0; bottom: 0; z-index: 1;
+    width: min(15rem, calc(100vw - 2rem));
+    padding: 1.1rem 1.1rem calc(var(--size) + .9rem);
+    border-radius: 1.8rem;
+    background: var(--fab-bg);
+    color: var(--fab-fg);
+    display: grid; gap: .15rem;
+    box-shadow: 0 1.4rem 3rem -1rem rgb(0 0 0 / .5);
+    clip-path: circle(calc(var(--size) / 2) at calc(100% - var(--size) / 2) calc(100% - var(--size) / 2));
+    transition: clip-path .55s cubic-bezier(.7, 0, .2, 1), background-color .45s, color .45s;
+  }
+  .fab.open .fab-menu { clip-path: circle(150% at calc(100% - var(--size) / 2) calc(100% - var(--size) / 2)); }
+  .fab-head { font-size: .8rem; font-weight: 700; opacity: .6; padding: 0 .4rem .35rem; }
+  .fab-menu a {
+    display: flex; align-items: center;
+    min-height: 2.9rem; padding: 0 .4rem;
+    border-radius: .9rem;
+    font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em;
+    text-decoration: none;
+    opacity: 0; translate: 0 .6rem;
+    transition: opacity .25s, translate .3s var(--ease), background-color .2s;
+  }
+  .fab-menu a:active { background: rgb(127 127 127 / .15); }
+  .fab.open .fab-menu a { opacity: 1; translate: 0 0; transition: opacity .35s calc(.12s + var(--i) * .05s), translate .5s var(--spring) calc(.12s + var(--i) * .05s); }
+  .fab-menu a:nth-of-type(1) { --i: 0; } .fab-menu a:nth-of-type(2) { --i: 1; } .fab-menu a:nth-of-type(3) { --i: 2; } .fab-menu a:nth-of-type(4) { --i: 3; }
+  .fab-menu .fab-get { margin-top: .35rem; justify-content: center; background: var(--lime); color: var(--ink); }
+}
