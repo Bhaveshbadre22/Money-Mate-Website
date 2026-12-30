@@ -217,13 +217,23 @@ function chipLoop() {
 heroChip && (heroChip.dataset.state = reduce ? 'entry' : 'sms');
 setTimeout(chipLoop, 1500);
 
-/* The reader's stream only runs while it is on screen. */
+/* The stickers on the opening poster lean a little toward the pointer. */
 {
-  const reader = $('.reader');
-  if (reader) new IntersectionObserver(([e]) => reader.classList.toggle('is-off', !e.isIntersecting)).observe(reader);
+  const hero = $('.opening');
+  if (hero && !reduce && matchMedia('(hover: hover)').matches) {
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+      hero.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    });
+    hero.addEventListener('pointerleave', () => {
+      hero.style.setProperty('--mx', '0');
+      hero.style.setProperty('--my', '0');
+    });
+  }
 }
 
-/* The alert is carried from the reader into the next scene, where it gets read. */
+/* The alert is carried from the opening into the next scene, where it gets read. */
 const smsScene = $('.sms');
 const smsCard = $('.sms-card');
 let ghost = null;
@@ -260,7 +270,8 @@ function planCarry() {
     const t = i / 40;
     const e = ease(t);
     const x = A.x + (B.x - A.x) * e;
-    const y = A.y - t * end + (B.y - A.y) * e;
+    // Height follows the scroll at an even rate, so a badge that starts low never dips below the fold.
+    const y = A.y - t * end + (B.y - A.y) * t;
     const o = t === 0 ? 0 : 1 - range(t, 0.75, 1);
     frames += `${pct(t)}{transform:translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${(1 + (scale - 1) * e).toFixed(4)});opacity:${o.toFixed(3)}}`;
   }
@@ -310,7 +321,7 @@ function carry() {
   const e = ease(t);
   const scale = (a.width + (b.width - a.width) * e) / a.width;
   const x = a.left + (b.left - a.left) * e;
-  const y = a.top + (b.top - a.top) * e;
+  const y = a.top + (b.top - a.top) * t;
   ghost.style.width = a.width + 'px';
   ghost.style.height = a.height + 'px';
   ghost.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;

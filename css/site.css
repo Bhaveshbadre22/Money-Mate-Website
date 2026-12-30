@@ -184,26 +184,32 @@ h2 {
 }
 @media (prefers-reduced-motion: reduce) { .site-head, .sh-pill { transition: opacity .2s; } }
 
-/* ── 1 · Opening ── */
+/* ── 1 · Opening: one poster in MoneyMate blue. The headline is the subject; samples are pinned to it like stickers. ── */
 .opening {
-  --title-size: clamp(2.6rem, 6.85vw, 9.4rem);
+  --title-size: clamp(3.4rem, 12.6vw, 16rem);
   position: relative;
+  z-index: 2;
   min-height: 100svh;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  grid-template-rows: auto 1fr auto auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   grid-template-areas:
-    "menu menu"
-    ". reader"
-    "title reader"
-    "context reader"
-    "action reader"
-    ". reader";
+    "menu menu menu"
+    "poster poster poster"
+    "context card action";
+  align-items: end;
   gap: clamp(1rem, 2.2vw, 2.25rem) var(--gutter);
-  padding: clamp(1rem, 2.4vw, 2rem) var(--gutter) clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 2.4vw, 2rem) var(--gutter) clamp(1.5rem, 3.4vw, 3rem);
+  background: var(--blue-deep);
+  color: #fff;
+  border-radius: 0 0 clamp(1.75rem, 3.4vw, 3.25rem) clamp(1.75rem, 3.4vw, 3.25rem);
+  overflow: clip;
+  --mx: 0; --my: 0;
 }
+.opening::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 55% at 50% 42%, rgb(255 255 255 / .1), transparent 70%); }
 .opening > .menu {
   grid-area: menu;
+  align-self: start;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -212,121 +218,72 @@ h2 {
   font-size: 1rem;
 }
 .opening > .menu > .brand { margin-right: auto; font-size: 1.2rem; }
-.opening > .title {
-  grid-area: title;
-  font-weight: 600;
+.opening .brand .mark { filter: drop-shadow(0 0 0 rgb(255 255 255 / 0)) drop-shadow(0 .35rem .7rem rgb(5 10 40 / .35)); }
+.opening .brand .mk-tile rect:first-child { stroke: rgb(255 255 255 / .35); stroke-width: 3; }
+
+.poster { grid-area: poster; place-self: center; position: relative; text-align: center; margin-block: clamp(1rem, 4vh, 3rem); }
+.opening .title {
+  font-family: "Anton", "Jakarta", sans-serif;
+  font-weight: 400;
   font-size: var(--title-size);
-  line-height: 1;
-  letter-spacing: -.05em;
-  margin-left: -.05em;
+  line-height: .9;
+  letter-spacing: -.005em;
+  text-transform: uppercase;
+  color: var(--paper);
 }
-.title .line { display: block; overflow: hidden; padding-block: .04em .1em; margin-block: -.04em -.1em; }
+.title .line { display: block; overflow: hidden; padding-block: .06em .04em; margin-block: -.06em -.04em; }
 .title .line > span { display: inline-block; }
-.title .line + .line > span { color: var(--ink-2); }
-.opening > .context { grid-area: context; max-width: 38ch; color: var(--muted); font-size: clamp(1.05rem, .95rem + .4vw, 1.35rem); line-height: 1.45; }
-.opening > .action { grid-area: action; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; }
-.see-how { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em; text-decoration-color: rgb(11 15 26 / .3); transition: text-decoration-color .25s, text-underline-offset .35s var(--spring); }
+.t-down { position: relative; display: inline-block; }
+.t-scribble { position: absolute; left: -2%; width: 104%; bottom: -.2em; height: .26em; overflow: visible; }
+.t-scribble path { fill: none; stroke: var(--lime); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+
+/* Stickers: tilted, pinned to the headline, drifting slightly with the pointer. */
+.sticker {
+  --r: 0deg; --d: 1;
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  padding: .7em 1.1em;
+  border-radius: 1.1em;
+  font-size: clamp(.82rem, .6rem + .42vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  text-align: left;
+  box-shadow: 0 .9em 1.8em -.8em rgb(5 10 40 / .55), inset 0 0 0 1.5px rgb(11 15 26 / .9);
+  rotate: var(--r);
+  translate: calc(var(--mx) * var(--d) * 18px) calc(var(--my) * var(--d) * 12px);
+  transition: translate .9s var(--ease), scale .7s var(--spring), rotate .6s var(--spring);
+  animation: st-bob 6s ease-in-out infinite;
+}
+.sticker:hover { scale: 1.07; rotate: 0deg; }
+@keyframes st-bob { 50% { transform: translateY(-.35em); } }
+.st-safe { --r: 6deg; --d: 1.3; right: -5%; top: -7%; background: var(--lime); color: var(--ink); padding: .75em 1.25em; border-radius: 999px; animation-duration: 5.2s; }
+.st-safe::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--ink); }
+.st-ride { --r: -7deg; --d: .8; left: -9%; top: 56%; background: #fff; color: var(--ink); padding: .5em 1em .5em .55em; animation-duration: 6.6s; animation-delay: -2s; }
+.st-ride img { width: 2.3em; height: auto; }
+.st-ride span { display: grid; }
+.st-ride small { font-size: .72em; font-weight: 600; color: var(--ink-2); }
+.st-ride b { margin-left: .8em; font-weight: 800; color: var(--red); }
+
+.opening > .context { grid-area: context; justify-self: start; max-width: 30ch; color: rgb(255 255 255 / .86); font-size: clamp(1rem, .92rem + .3vw, 1.2rem); line-height: 1.45; text-wrap: pretty; }
+.opening > .action { grid-area: action; justify-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem 1.5rem; }
+.opening .ts-button { --ts-fill: var(--lime); --ts-label: var(--ink); }
+.opening .ts-button:not([aria-disabled="true"]):hover::before { box-shadow: inset 0 0 0 2px var(--lime), inset 0 0 0 3.5px var(--ink); }
+.see-how { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em; text-decoration-color: rgb(255 255 255 / .45); transition: text-decoration-color .25s, text-underline-offset .35s var(--spring); }
 .see-how:hover { text-decoration-color: currentColor; text-underline-offset: .45em; }
 
-/* The reader: bank texts glide down; where they cross the lime line they come out as entries. */
-.reader {
-  grid-row: 2 / -1;
-  --row: clamp(3.6rem, 2.9rem + 1.2vw, 4.4rem);
-  --gap: .55rem;
-  --at: 50%;
-  grid-area: reader;
-  position: relative;
-  min-height: 0;
-  height: 100%;
-  max-height: 62rem;
-  align-self: stretch;
-  border-radius: 2.2rem;
-  background:
-    radial-gradient(80% 50% at 50% var(--at), rgb(200 245 47 / .1), transparent 70%),
-    linear-gradient(165deg, #172036, var(--night-2) 55%, #080B14);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 2rem 4rem -2rem rgb(11 15 26 / .55);
-  isolation: isolate;
-  margin: 0;
-}
-.reader-stream {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  padding: 0 clamp(.9rem, 1.6vw, 1.4rem);
-  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-}
-.reader-sms { clip-path: inset(0 0 calc(100% - var(--at)) 0); }
-.reader-entries { clip-path: inset(var(--at) 0 0 0); }
-.reader-stream ul { display: grid; gap: var(--gap); animation: reader-flow 34s linear infinite; }
-.reader.is-off .reader-stream ul { animation-play-state: paused; }
-@keyframes reader-flow { from { transform: translateY(calc(-50% - var(--gap) / 2)); } to { transform: none; } }
-.reader-stream li { height: var(--row); display: flex; align-items: center; border-radius: 1.2rem; }
-.reader-sms li {
-  padding: 0 1.1rem;
-  background: rgb(255 255 255 / .06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07);
-  border-bottom-left-radius: .35rem;
-  color: #A9B1C7;
-  font-size: clamp(.76rem, .7rem + .15vw, .86rem);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.reader-sms li span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.reader-entries li {
-  gap: .8rem;
-  padding: 0 1.1rem 0 .7rem;
-  background: rgb(255 255 255 / .94);
-  color: var(--ink);
-}
-.reader-entries img { width: calc(var(--row) * .62); height: auto; flex: none; }
-.reader-entries span { display: grid; font-weight: 700; font-size: 1rem; line-height: 1.15; letter-spacing: -.02em; }
-.reader-entries small { font-size: .74rem; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
-.reader-entries b { margin-left: auto; font-weight: 800; font-size: 1.05rem; letter-spacing: -.03em; color: var(--red); white-space: nowrap; }
-.reader-entries b.in { color: var(--green); }
-.reader-line {
-  position: absolute;
-  left: 0; right: 0;
-  top: var(--at);
-  height: 2px;
-  background: var(--lime);
-  box-shadow: 0 0 .9rem rgb(200 245 47 / .8), 0 0 2.6rem rgb(200 245 47 / .35);
-  z-index: 2;
-}
-.reader-tag {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  translate: -50% 0;
-  padding: .35rem .8rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / .08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
-  font-size: .75rem;
-  font-weight: 700;
-  color: rgb(255 255 255 / .72);
-  white-space: nowrap;
-}
-.reader-tag-in { top: 1rem; }
-.reader-tag-out { bottom: 1rem; }
-.reader .chip {
-  position: absolute;
-  z-index: 3;
-  left: clamp(.6rem, 1.2vw, 1rem);
-  right: clamp(.6rem, 1.2vw, 1rem);
-  top: var(--at);
-  height: calc(var(--row) * 1.22);
-  translate: 0 -50%;
-  font-size: clamp(.78rem, .62rem + .34vw, 1rem);
-}
-.reader .mate-hero {
-  position: absolute;
-  z-index: 4;
-  font-size: clamp(2.4rem, 1.2rem + 2.2vw, 4rem);
-  left: -2.1em;
-  bottom: 14%;
-}
+/* The card at the foot: the Swiggy text turning into an entry, watched by the note. It is carried into the next scene. */
+.hero-card { grid-area: card; position: relative; justify-self: center; width: 26em; font-size: clamp(.8rem, .56rem + .4vw, 1.04rem); }
+.hero-card .chip { position: relative; height: 5.6em; }
+.hero-card .chip-entry { box-shadow: 0 1em 2.2em -.9em rgb(5 10 40 / .6), inset 0 0 0 1.5px rgb(11 15 26 / .9); }
+.hero-card .chip-sms { background: var(--paper); }
+.hero-card .mate-hero { position: absolute; z-index: 3; font-size: clamp(2.2rem, 1rem + 2vw, 3.6rem); right: -1.1em; top: -1.05em; }
+.hero-card .mate-shadow { background: rgb(5 10 40 / .35); }
+
 /* The chip: an SMS that turns into an entry, inside the sentence */
 .chip {
   display: block;
@@ -367,19 +324,23 @@ h2 {
 .chip[data-state="entry"] .chip-entry { opacity: 1; transform: none; filter: none; }
 
 /* Title reveal on load */
-.js .title .line > span, .js .opening > .context, .js .opening > .action, .js .opening > .menu {
+.js .title .line > span, .js .opening > .context, .js .opening > .action, .js .opening > .menu, .js .hero-card {
   transition: transform 1.1s var(--ease), opacity .9s var(--ease);
 }
-.js .reader { clip-path: inset(-15% -60% -15% -60% round 2.2rem); transition: clip-path 1.3s var(--ease) .15s; }
-.js:not(.is-ready) .reader { clip-path: inset(100% -60% 0 -60% round 2.2rem); }
-.js:not(.is-ready) .reader .chip { opacity: 0; }
-.js .reader .chip { transition: opacity .6s var(--ease) .9s; }
 .js:not(.is-ready) .title .line > span { transform: translateY(105%); }
-.js:not(.is-ready) .opening > :is(.context, .action, .menu) { opacity: 0; transform: translateY(1rem); }
-.js .title .line:nth-child(2) > span { transition-delay: .08s; }
-.js .title .line:nth-child(3) > span { transition-delay: .16s; }
-.js .opening > .context { transition-delay: .35s; }
-.js .opening > .action { transition-delay: .45s; }
+.js:not(.is-ready) .opening > :is(.context, .action, .menu), .js:not(.is-ready) .hero-card { opacity: 0; transform: translateY(1rem); }
+.js .title .line:nth-child(2) > span { transition-delay: .1s; }
+.js .opening > .context { transition-delay: .5s; }
+.js .hero-card { transition-delay: .6s; }
+.js .opening > .action { transition-delay: .7s; }
+/* The underline writes itself, holds, wipes away and writes again, every few seconds. */
+.js .t-scribble path { stroke-dashoffset: 1; }
+.js.is-ready .t-scribble path { animation: t-scribble 5.5s cubic-bezier(.6, 0, .2, 1) .85s infinite; }
+@keyframes t-scribble { 0% { stroke-dashoffset: 1; } 16%, 78% { stroke-dashoffset: 0; } 92%, 100% { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) { .js .t-scribble path, .js.is-ready .t-scribble path { animation: none; stroke-dashoffset: 0; } }
+.js:not(.is-ready) .sticker { scale: 0; }
+.js .st-safe { transition-delay: 0s, 1.05s, 0s; }
+.js .st-ride { transition-delay: 0s, 1.2s, 0s; }
 
 /* The carried entry (js/site.js moves it from the opening into the next scene) */
 .ghost-chip {
@@ -1325,7 +1286,7 @@ tr:nth-child(3) [data-route=stay] .run { animation-delay: -3.4s; animation-durat
 .ld-word { font-weight: 800; letter-spacing: -.035em; font-size: calc(var(--m) * .56); line-height: 1; white-space: nowrap; clip-path: inset(-.2em 100% -.3em 0); translate: -.4em 0; transition: clip-path .8s cubic-bezier(.7, 0, .2, 1), translate .8s cubic-bezier(.7, 0, .2, 1); }
 .ld-bar { position: absolute; left: 50%; top: calc(50% + clamp(4.25rem, 7vw, 6rem) / 2 + 1.6rem); width: clamp(8rem, 14vw, 12rem); height: 2px; translate: -50% 0; border-radius: 2px; background: rgb(255 255 255 / .12); overflow: hidden; transition: opacity .4s; }
 .ld-bar b { position: absolute; inset: 0; background: var(--lime); box-shadow: 0 0 .6rem var(--lime); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
-.ld-flood { position: absolute; left: var(--fx, 50%); top: var(--fy, 50%); width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; border-radius: 50%; background: var(--lime); transform: scale(0); }
+.ld-flood { position: absolute; left: var(--fx, 50%); top: var(--fy, 50%); width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; border-radius: 50%; background: var(--blue-deep); transform: scale(0); }
 .loader.p2 .ld-say, .loader.p2 .ld-skip, .loader.p2 .ld-bar { opacity: 0; }
 .loader.p2 .ld-count { opacity: 0; transform: translateY(.4em); }
 .loader.p2 .ld-dot { animation: mk-drop .6s cubic-bezier(.3, 0, .3, 1) both; }
@@ -1490,11 +1451,15 @@ html[data-tone="night"] .grain { opacity: .075; }
 
 /* ── Phones and small screens ── */
 @media (max-width: 860px) {
-  .opening { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; grid-template-areas: "menu" "title" "reader" "context" "action"; align-content: start; row-gap: clamp(1rem, 2.6svh, 1.5rem); }
-  .opening > .title { font-size: clamp(2.5rem, 11.4vw, 5rem); align-self: start; margin-top: .4rem; }
-  .reader { grid-row: reader; height: clamp(17rem, 46svh, 28rem); --row: 3.5rem; border-radius: 1.8rem; }
-  .reader .mate-hero { font-size: clamp(2rem, 9vw, 2.6rem); left: auto; right: .8rem; top: -.45em; bottom: auto; }
+  .opening { --title-size: clamp(3.2rem, 19.5vw, 9rem); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto auto; grid-template-areas: "menu" "poster" "card" "context" "action"; align-items: start; row-gap: clamp(1.1rem, 2.8svh, 1.6rem); }
+  .poster { margin-block: clamp(1.5rem, 5svh, 3rem) .5rem; align-self: center; }
+  .opening .title .line > span { text-wrap: balance; }
+  .st-safe { right: -4%; top: 3%; }
+  .st-ride { left: -3%; top: auto; bottom: -15%; font-size: .74rem; }
+  .hero-card { justify-self: center; width: 100%; max-width: 30rem; font-size: clamp(.74rem, 3.3vw, .9rem); }
+  .hero-card .mate-hero { font-size: clamp(2rem, 9vw, 2.6rem); right: .6rem; top: -1.05em; }
   .opening > .context { font-size: 1rem; }
+  .opening > .action { justify-self: start; justify-content: flex-start; }
   .stage { padding-top: 4rem; }
   .sms .stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; grid-template-areas: "head" "sms" "entry" "plat"; align-content: start; row-gap: 1.6rem; }
   .sms .scene-head p { display: none; }
@@ -1662,3 +1627,5 @@ html.lenis, html.lenis body { height: auto; }
   .opening > .menu a[data-ts-keep]:hover { text-decoration: none; background: #23283A; transform: translateY(-1px); }
   .opening > .menu a[data-ts-keep]:active { transform: scale(.96); }
 }
+
+@media (max-width: 360px) { .opening .sticker { font-size: .66rem; } .st-safe { top: 1%; } }
