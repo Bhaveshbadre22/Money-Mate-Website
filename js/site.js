@@ -315,8 +315,8 @@ setTimeout(chipLoop, 1500);
     ['rickshaw', 'Auto ride', 'Travel', '80'],
     ['bowl', 'Zomato', 'Food', '380'],
     ['cart', 'Kirana wala', 'Groceries', '160'],
-    ['rickshaw', 'Uber Auto', 'Travel', '96'],
-    ['bags', 'Fruit wala', 'Groceries', '120'],
+    ['car', 'Uber', 'Travel', '240'],
+    ['banana', 'Fruit wala', 'Groceries', '120'],
     ['chai', 'Chai tapri', 'Food', '20'],
   ];
   if (swap && !reduce) {
@@ -1080,18 +1080,20 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
     const lines = ['oye!', 'ouch!', 'lag gayi oye', 'aaram se!', 'arre yaar', 'dheere bhai', 'haaye', 'ufff', 'oye hoye', 'bas kar'];
     let lastLine = -1;
     let saidAt = 0;
-    const say = (x, y) => {
+    const say = (x, y, text = null) => {
       const now = performance.now();
-      if (reduce || now - saidAt < 650) return;
+      if (reduce || (!text && now - saidAt < 650)) return;
       saidAt = now;
-      let n;
-      do n = Math.floor(Math.random() * lines.length);
-      while (n === lastLine);
-      lastLine = n;
+      let n = lastLine;
+      if (!text) {
+        do n = Math.floor(Math.random() * lines.length);
+        while (n === lastLine);
+        lastLine = n;
+      }
       const b = document.createElement('b');
       b.className = 'foot-say';
       b.setAttribute('aria-hidden', 'true');
-      b.textContent = lines[n];
+      b.textContent = text || lines[n];
       b.style.left = x + 'px';
       b.style.top = y + 'px';
       word.append(b);
@@ -1106,6 +1108,76 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
         { duration: 1300, easing: 'cubic-bezier(.3, .7, .4, 1)' },
       ).onfinish = () => b.remove();
     };
+    // The letters are keys: one note each, up a major pentatonic scale, made in the browser.
+    const keysBtn = $('.foot-keys', foot);
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const scale = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99];
+    let keysOn = AC && localStorage.getItem('mm-keys') !== 'off';
+    let audio = null;
+    let bus = null;
+    let hinted = false;
+    // Browsers keep sound off until the visitor clicks or taps, so the context starts on the first one.
+    const wake = () => {
+      if (!keysOn) return;
+      if (!audio) {
+        audio = new AC();
+        bus = audio.createGain();
+        bus.gain.value = 0.55;
+        bus.connect(audio.createDynamicsCompressor()).connect(audio.destination);
+      }
+      if (audio.state === 'suspended') audio.resume();
+    };
+    addEventListener('pointerdown', wake, { passive: true });
+    addEventListener('keydown', wake);
+    const strike = (i) => {
+      if (!keysOn || !audio) return;
+      const f = scale[i % scale.length];
+      const t = audio.currentTime + 0.01;
+      const out = audio.createGain();
+      out.gain.setValueAtTime(0, t);
+      out.gain.linearRampToValueAtTime(0.3, t + 0.006);
+      out.gain.exponentialRampToValueAtTime(0.1, t + 0.3);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      const tone = audio.createBiquadFilter();
+      tone.type = 'lowpass';
+      tone.frequency.setValueAtTime(f * 9, t);
+      tone.frequency.exponentialRampToValueAtTime(f * 2.5, t + 1.2);
+      out.connect(tone).connect(bus);
+      // A few partials, the higher ones a hair sharp and quicker to fade, the way a struck string sounds.
+      [
+        [1, 1],
+        [2, 0.45],
+        [3, 0.2],
+        [4, 0.1],
+        [5, 0.05],
+      ].forEach(([n, a]) => {
+        const osc = audio.createOscillator();
+        osc.frequency.value = f * n * (1 + (n - 1) * 0.0007);
+        const g = audio.createGain();
+        g.gain.setValueAtTime(a, t);
+        g.gain.exponentialRampToValueAtTime(a * 0.01, t + 1.7 / n);
+        osc.connect(g).connect(out);
+        osc.start(t);
+        osc.stop(t + 1.85);
+      });
+    };
+    if (keysBtn && AC) {
+      keysBtn.hidden = false;
+      const show = () => {
+        keysBtn.setAttribute('aria-pressed', String(keysOn));
+        keysBtn.querySelector('span').textContent = keysOn ? 'Keys on' : 'Keys off';
+      };
+      show();
+      keysBtn.addEventListener('click', () => {
+        keysOn = !keysOn;
+        localStorage.setItem('mm-keys', keysOn ? 'on' : 'off');
+        show();
+        if (keysOn) {
+          wake();
+          strike(scale.length - 1);
+        }
+      });
+    }
     const land = (i, byUser = false) => {
       if (i === at) return;
       at = i;
@@ -1116,7 +1188,13 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
       const top = base - (tall[letters[i].textContent] ?? 0.53) * fs;
       word.style.setProperty('--dx', (r.left - w.left + r.width / 2 - fs * 0.065).toFixed(1) + 'px');
       word.style.setProperty('--dy', (top - fs * 0.15).toFixed(1) + 'px');
-      if (byUser) say(r.left - w.left + r.width / 2, top - fs * 0.18);
+      if (byUser) {
+        strike(i);
+        // Hovering alone cannot start sound, so the first time, the letter asks for a click.
+        const hint = keysOn && !audio && !hinted;
+        if (hint) hinted = true;
+        say(r.left - w.left + r.width / 2, top - fs * 0.18, hint ? 'click karke suno ♪' : null);
+      }
       if (!reduce) {
         dot.classList.remove('hop');
         void dot.offsetWidth;
@@ -1155,6 +1233,7 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
       { threshold: 0.25 },
     ).observe(foot);
     const play = (e) => {
+      if (e.type === 'pointerdown') wake();
       let best = 0;
       let d = Infinity;
       letters.forEach((l, i) => {

@@ -21,11 +21,11 @@
   <link rel="preload" href="fonts/PlusJakartaSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/PlusJakartaSans_500Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/menu.css?v=3">
-  <link rel="stylesheet" href="css/site.css?v=50">
+  <link rel="stylesheet" href="css/site.css?v=52">
   <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('mm-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('loading')}catch(e){}</script>
   <script src="js/menu.js?v=3" defer></script>
   <script src="js/vendor/lenis.min.js?v=1.3.32" defer></script>
-  <script src="js/site.js?v=30" defer></script>
+  <script src="js/site.js?v=31" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -510,7 +510,10 @@
         <a href="#privacy">Privacy</a>
         <a href="#get">Get the app</a>
       </nav>
-      <a href="#top" class="foot-up">Back to top <span aria-hidden="true">↑</span></a>
+      <div class="foot-acts">
+        <button type="button" class="foot-keys" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Keys on</span></button>
+        <a href="#top" class="foot-up">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
     <div class="foot-mid">
       <p class="foot-line">Today's page, read at <time class="foot-time">today</time>.</p>
