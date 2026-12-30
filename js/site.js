@@ -233,6 +233,110 @@ setTimeout(chipLoop, 1500);
   }
 }
 
+/* Over the opening, a rupee note rides beside the pointer and notes fall wherever it moves.
+   The pointer itself stays visible; nothing here takes clicks. */
+{
+  const hero = $('.opening');
+  if (hero && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const notes = [['500', '#BFBBAC'], ['200', '#F2C14E'], ['100', '#B9A8DC'], ['50', '#8FD6E3'], ['10', '#C99A6E']];
+    const make = (cls, [value, colour]) => {
+      const n = document.createElement('i');
+      n.className = cls;
+      n.setAttribute('aria-hidden', 'true');
+      n.style.setProperty('--nc', colour);
+      n.textContent = '₹' + value;
+      document.body.append(n);
+      return n;
+    };
+    const rider = make('note-cursor', notes[0]);
+    let x = 0, y = 0, rx = 0, ry = 0, lastX = null, lastY = 0, inside = false, raf = 0, alive = 0, next = 1;
+    const follow = () => {
+      rx += (x - rx) * 0.2;
+      ry += (y - ry) * 0.2;
+      const tilt = clamp((x - rx) * 0.9, -35, 35);
+      rider.style.transform = `translate(${rx + 22}px, ${ry + 24}px) rotate(${tilt - 8}deg)`;
+      raf = inside || Math.abs(x - rx) + Math.abs(y - ry) > 0.5 ? requestAnimationFrame(follow) : 0;
+    };
+    const drop = (px, py) => {
+      const n = make('note-fall', notes[next++ % notes.length]);
+      alive++;
+      const drift = (Math.random() - 0.5) * 160;
+      const fall = innerHeight * 0.4 + Math.random() * 240;
+      const r0 = (Math.random() - 0.5) * 50;
+      const r1 = r0 + (Math.random() - 0.5) * 420;
+      const flip = 40 + Math.random() * 60;
+      n.animate(
+        [
+          { transform: `translate(${px}px, ${py}px) rotate(${r0}deg) scale(.5)`, opacity: 0 },
+          { transform: `translate(${px + drift * 0.15}px, ${py + 24}px) rotate(${r0 + 15}deg) rotateX(0deg) scale(1)`, opacity: 1, offset: 0.12 },
+          { transform: `translate(${px + drift * 0.6}px, ${py + fall * 0.5}px) rotate(${(r0 + r1) / 2}deg) rotateX(${flip}deg) scale(.95)`, opacity: 0.95, offset: 0.55 },
+          { transform: `translate(${px + drift}px, ${py + fall}px) rotate(${r1}deg) rotateX(0deg) scale(.9)`, opacity: 0 },
+        ],
+        { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(.35, 0, .75, 1)' },
+      ).onfinish = () => {
+        n.remove();
+        alive--;
+      };
+    };
+    hero.addEventListener('pointerenter', (e) => {
+      inside = true;
+      x = rx = e.clientX;
+      y = ry = e.clientY;
+      rider.classList.add('on');
+      if (!raf) raf = requestAnimationFrame(follow);
+    });
+    hero.addEventListener('pointerleave', () => {
+      inside = false;
+      lastX = null;
+      rider.classList.remove('on');
+    });
+    hero.addEventListener('pointermove', (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      rider.classList.toggle('small', !!e.target.closest('a, button'));
+      if (!raf) raf = requestAnimationFrame(follow);
+      if (lastX === null) {
+        lastX = x;
+        lastY = y;
+        return;
+      }
+      if (Math.hypot(x - lastX, y - lastY) < 48 || alive > 26) return;
+      lastX = x;
+      lastY = y;
+      drop(x, y);
+    });
+  }
+}
+
+/* The sticker on the left keeps showing a different everyday spend. */
+{
+  const swap = $('.st-ride .st-swap');
+  const spends = [
+    ['rickshaw', 'Auto ride', 'Travel', '80'],
+    ['bowl', 'Zomato', 'Food', '380'],
+    ['cart', 'Kirana wala', 'Groceries', '160'],
+    ['rickshaw', 'Uber Auto', 'Travel', '96'],
+    ['bags', 'Fruit wala', 'Groceries', '120'],
+    ['chai', 'Chai tapri', 'Food', '20'],
+  ];
+  if (swap && !reduce) {
+    spends.forEach(([icon]) => (new Image().src = `img/emoji/${icon}.webp`));
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden || scrollY > innerHeight) return;
+      swap.classList.add('out');
+      setTimeout(() => {
+        i = (i + 1) % spends.length;
+        const [icon, name, kind, amount] = spends[i];
+        swap.querySelector('img').src = `img/emoji/${icon}.webp`;
+        swap.querySelector('.st-name').innerHTML = `${name}<small>${kind}</small>`;
+        swap.querySelector('b').textContent = `−₹${amount}`;
+        swap.classList.remove('out');
+      }, 240);
+    }, 2600);
+  }
+}
+
 /* The alert is carried from the opening into the next scene, where it gets read. */
 const smsScene = $('.sms');
 const smsCard = $('.sms-card');
@@ -629,11 +733,17 @@ function progressOf(el) {
   const scene = $('.recap');
   const frames = $$('.frame', scene);
   const bars = $$('.story-bars i', scene);
+  const queue = $$('.story-queue li');
   handlers.recap = (p) => {
     const at = reduce ? 0 : Math.min(frames.length - 1e-6, p * frames.length * 1.08);
     const i = Math.floor(at);
     frames.forEach((f, n) => f.classList.toggle('on', n === i));
     bars.forEach((b, n) => b.style.setProperty('--b', n < i ? 1 : n === i ? at - i : 0));
+    queue.forEach((q, n) => {
+      q.classList.toggle('done', n < i);
+      q.classList.toggle('now', n === i);
+      q.style.setProperty('--b', n < i ? 1 : n === i ? (at - i).toFixed(3) : 0);
+    });
   };
 }
 
@@ -948,7 +1058,8 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
     // Size the name so its letters, set tight, span the footer exactly.
     const fit = () => {
       word.style.setProperty('--fit', '100px');
-      const natural = letters.reduce((sum, l) => sum + l.offsetWidth, 0);
+      // Each letter carries .05em of padding a side (see the CSS) that its negative margin takes back.
+      const natural = letters.reduce((sum, l) => sum + l.offsetWidth - 10, 0);
       const room = word.parentElement.clientWidth - parseFloat(getComputedStyle(foot).paddingLeft) * 2;
       word.style.setProperty('--fit', ((100 * room) / natural) * 0.985 + 'px');
     };
@@ -965,7 +1076,37 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
     let at = -1;
     let idle = 0;
     let shown = false;
-    const land = (i) => {
+    // When someone plays with the name, the letter the dot lands on has something to say about it.
+    const lines = ['oye!', 'ouch!', 'lag gayi oye', 'aaram se!', 'arre yaar', 'dheere bhai', 'haaye', 'ufff', 'oye hoye', 'bas kar'];
+    let lastLine = -1;
+    let saidAt = 0;
+    const say = (x, y) => {
+      const now = performance.now();
+      if (reduce || now - saidAt < 650) return;
+      saidAt = now;
+      let n;
+      do n = Math.floor(Math.random() * lines.length);
+      while (n === lastLine);
+      lastLine = n;
+      const b = document.createElement('b');
+      b.className = 'foot-say';
+      b.setAttribute('aria-hidden', 'true');
+      b.textContent = lines[n];
+      b.style.left = x + 'px';
+      b.style.top = y + 'px';
+      word.append(b);
+      const tilt = (Math.random() - 0.5) * 16;
+      b.animate(
+        [
+          { transform: `translate(-50%, 0) scale(.3) rotate(${tilt * 2}deg)`, opacity: 0 },
+          { transform: `translate(-50%, -110%) scale(1.08) rotate(${tilt}deg)`, opacity: 1, offset: 0.22 },
+          { transform: `translate(-50%, -100%) scale(1) rotate(${tilt}deg)`, opacity: 1, offset: 0.7 },
+          { transform: `translate(-50%, -150%) scale(.9) rotate(${tilt}deg)`, opacity: 0 },
+        ],
+        { duration: 1300, easing: 'cubic-bezier(.3, .7, .4, 1)' },
+      ).onfinish = () => b.remove();
+    };
+    const land = (i, byUser = false) => {
       if (i === at) return;
       at = i;
       const fs = parseFloat(getComputedStyle(word).fontSize);
@@ -975,10 +1116,19 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
       const top = base - (tall[letters[i].textContent] ?? 0.53) * fs;
       word.style.setProperty('--dx', (r.left - w.left + r.width / 2 - fs * 0.065).toFixed(1) + 'px');
       word.style.setProperty('--dy', (top - fs * 0.15).toFixed(1) + 'px');
+      if (byUser) say(r.left - w.left + r.width / 2, top - fs * 0.18);
       if (!reduce) {
         dot.classList.remove('hop');
         void dot.offsetWidth;
         dot.classList.add('hop');
+        // The letter gives under the dot as it touches down, then wobbles back.
+        const letter = letters[i];
+        clearTimeout(letter.jiggleAt);
+        letter.jiggleAt = setTimeout(() => {
+          letter.classList.remove('jiggle');
+          void letter.offsetWidth;
+          letter.classList.add('jiggle');
+        }, 400);
       }
     };
     const wander = () => {
@@ -1004,7 +1154,7 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
       },
       { threshold: 0.25 },
     ).observe(foot);
-    word.addEventListener('pointermove', (e) => {
+    const play = (e) => {
       let best = 0;
       let d = Infinity;
       letters.forEach((l, i) => {
@@ -1015,9 +1165,11 @@ $$('[data-reveal]').forEach((el) => reveal.observe(el));
           best = i;
         }
       });
-      land(best);
+      land(best, true);
       wander();
-    });
+    };
+    word.addEventListener('pointermove', play);
+    word.addEventListener('pointerdown', play);
     addEventListener('resize', () => {
       fit();
       const i = at;

@@ -21,11 +21,11 @@
   <link rel="preload" href="fonts/PlusJakartaSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/PlusJakartaSans_500Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/menu.css?v=3">
-  <link rel="stylesheet" href="css/site.css?v=42">
+  <link rel="stylesheet" href="css/site.css?v=50">
   <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('mm-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('loading')}catch(e){}</script>
   <script src="js/menu.js?v=3" defer></script>
   <script src="js/vendor/lenis.min.js?v=1.3.32" defer></script>
-  <script src="js/site.js?v=26" defer></script>
+  <script src="js/site.js?v=30" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -80,19 +80,16 @@
       </nav>
       <a href="#get" class="m-cta">Get the app</a>
 
-      <div class="poster">
-        <h1 class="title" id="title">
-          <span class="line"><span>Every bank text,</span></span>
-          <span class="line"><span>written <span class="t-down">down.<svg class="t-scribble" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 24 C 70 10, 150 6, 214 15 S 282 26, 294 9"/></svg></span></span></span>
-        </h1>
-        <span class="sticker st-safe" aria-hidden="true">No bank login</span>
-        <span class="sticker st-ride" aria-hidden="true"><img src="img/emoji/rickshaw.webp" alt="" width="40" height="40"><span>Auto ride<small>Travel</small></span><b>−₹80</b></span>
-      </div>
-
-      <p class="context">MoneyMate reads your bank's payment texts and keeps a money diary for you. It stays on your phone and never asks for your bank login.</p>
-
-      <div class="action">
-        <a class="see-how" href="#how">See how it works</a>
+      <div class="hero-main">
+        <div class="poster">
+          <h1 class="title" id="title">
+            <span class="line"><span>Every bank text,</span></span>
+            <span class="line"><span>written <span class="t-down">down.<svg class="t-scribble" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 24 C 70 10, 150 6, 214 15 S 282 26, 294 9"/></svg></span></span></span>
+          </h1>
+          <span class="sticker st-safe" aria-hidden="true">No bank login</span>
+          <span class="sticker st-ride" aria-hidden="true"><span class="st-swap"><img src="img/emoji/rickshaw.webp" alt="" width="40" height="40"><span class="st-name">Auto ride<small>Travel</small></span><b>−₹80</b></span></span>
+        </div>
+        <p class="context">Your bank's payment texts, kept as a money diary on your phone.</p>
       </div>
 
       <div class="hero-card">
@@ -357,6 +354,13 @@
           <h2 id="recap-title">Every Sunday, your week as a story.</h2>
           <p>Full-screen stories with music, a different look each week, and a card you can share. Month-end gets one too.</p>
         </header>
+        <ol class="story-queue" aria-hidden="true">
+          <li class="q1"><span class="q-card"><b>₹8,240</b><i class="q-bar"></i></span><small>This week</small></li>
+          <li class="q2"><span class="q-card"><img src="img/emoji/pizza.webp" alt="" width="120" height="120"><i class="q-bar"></i></span><small>Top category</small></li>
+          <li class="q3"><span class="q-card"><img src="img/emoji/fire.webp" alt="" width="120" height="120"><i class="q-bar"></i></span><small>No-spend days</small></li>
+          <li class="q4"><span class="q-card"><img src="img/emoji/bags.webp" alt="" width="120" height="120"><i class="q-bar"></i></span><small>Biggest day</small></li>
+          <li class="q5"><span class="q-card"><img src="img/logo.svg" alt="" width="40" height="40"><i class="q-bar"></i></span><small>Share card</small></li>
+        </ol>
         <div class="story-phone" aria-hidden="true">
           <div class="story-bars"><i></i><i></i><i></i><i></i><i></i></div>
           <div class="frames">
